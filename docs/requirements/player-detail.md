@@ -26,8 +26,9 @@
 | 编号 | 用户原话或原意 | 状态 | 代码位置 | 验收证据 |
 | --- | --- | --- | --- | --- |
 | #59 | 仅保留横竖屏播放器内的耳机按钮，移除在线及离线详情操作栏的听视频入口，返回时接续同一集、进度和播放状态 | 已验收 | `activity_video_player.xml`、`VideoPlayerActivity` | `artifacts/banner-player/phone-light-online.png`、`tablet-dark-offline.png`，本轮验收范围为操作栏布局 |
-| #60 | 独立页面仅显示封面和上一集、播放／暂停、下一集，只播放音频 | 未修 | `ListenVideoActivity`、`VideoPlaybackController` | 待设备验收 |
+| #60 | 独立听视频页只播放音频，提供封面、影片与集数信息、上一集、播放／暂停、下一集 | 已验收 | `ListenVideoActivity`、`VideoPlaybackController`、`activity_listen_video.xml` | `artifacts/detail-page/listen-video-episodes/{phone,tablet}/{light,dark}/01-listen-video.png` |
 | #61 | 关屏或锁屏后继续播放 | 未修 | `ListenVideoService`、`VideoPlaybackController` | 待设备验收 |
+| #83 | 听视频页显示当前集与总集数，可从“全部选集”弹层自选在线剧集播放；离线仅允许选择已下载剧集，并升级为沉浸式卡片布局 | 已验收 | `ListenVideoActivity`、`VideoPlaybackController`、`EpisodePickerSheet`、`activity_listen_video.xml` | `artifacts/detail-page/listen-video-episodes/{phone,tablet}/{light,dark}/01-listen-video.png` · [设备复验](../validation/player-detail.md#2026-12-21-听视频集数与视觉优化83) |
 
 ### Android 播放详情
 

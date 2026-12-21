@@ -135,6 +135,94 @@ class OfflinePlaybackControllerTest {
         assertEquals(0, engine.onlineRequests)
     }
 
+    @Test fun `listening can select any online episode and starts the selected episode`() = runBlocking {
+        val engine = Engine()
+        val controller = controller(engine, fullDetail = detail)
+        controller.openVideo("video")
+        assertTrue(controller.prepare(detail, first))
+        assertTrue(controller.beginListening("listen", controller.selectionToken))
+
+        assertEquals(
+            EpisodeSwitchResult.Switched(second),
+            controller.selectListeningEpisode(second),
+        )
+        assertEquals("second", controller.activeSession?.episode?.episodeKey)
+        assertEquals(listOf("https://invalid/first.m3u8", "https://invalid/second.m3u8"), engine.onlineUrls)
+        assertTrue(engine.isPlaying)
+    }
+
+    @Test fun `selecting the current listening episode preserves position and pause state`() = runBlocking {
+        val engine = Engine()
+        val controller = controller(engine, fullDetail = detail)
+        controller.openVideo("video")
+        assertTrue(controller.prepare(detail, first))
+        assertTrue(controller.beginListening("listen", controller.selectionToken))
+        controller.pause()
+        engine.currentPosition = 12_345L
+
+        assertEquals(
+            EpisodeSwitchResult.Switched(first),
+            controller.selectListeningEpisode(first),
+        )
+        assertEquals("first", controller.activeSession?.episode?.episodeKey)
+        assertEquals(12_345L, controller.currentPositionMs)
+        assertFalse(engine.isPlaying)
+        assertEquals(listOf("https://invalid/first.m3u8"), engine.onlineUrls)
+    }
+
+    @Test fun `listening selection accepts only downloaded episodes while offline`() = runBlocking {
+        val engine = Engine()
+        val controller = controller(engine, fullDetail = detail)
+        controller.openVideo("video", "one")
+        assertTrue(controller.loadOfflineDownload("one") is EpisodeSwitchResult.Switched)
+        assertTrue(controller.beginListening("listen", controller.selectionToken))
+
+        assertEquals(
+            EpisodeSwitchResult.Switched(third),
+            controller.selectListeningEpisode(third),
+        )
+        assertEquals("three", controller.activeSession?.offlineDownloadId)
+        assertEquals(
+            EpisodeSwitchResult.Unavailable,
+            controller.selectListeningEpisode(second),
+        )
+        assertEquals("third", controller.activeSession?.episode?.episodeKey)
+        assertEquals(0, engine.onlineRequests)
+        assertEquals(listOf("one", "three"), engine.offlineRequests)
+    }
+
+    @Test fun `invalid listening episode keeps the current session unchanged`() = runBlocking {
+        val engine = Engine()
+        val controller = controller(engine, fullDetail = detail)
+        controller.openVideo("video")
+        assertTrue(controller.prepare(detail, first))
+        assertTrue(controller.beginListening("listen", controller.selectionToken))
+        engine.currentPosition = 8_000L
+
+        val invalidEpisode = first.copy(episodeKey = "other-media", uniqueId = 999)
+        assertEquals(EpisodeSwitchResult.Unavailable, controller.selectListeningEpisode(invalidEpisode))
+        assertEquals("first", controller.activeSession?.episode?.episodeKey)
+        assertEquals(8_000L, controller.currentPositionMs)
+        assertEquals(listOf("https://invalid/first.m3u8"), engine.onlineUrls)
+    }
+
+    @Test fun `failed listening selection keeps the original episode and progress`() = runBlocking {
+        val repository = object : CatalogRepository by FakeCatalogRepository() {
+            override suspend fun resolvePlayback(detail: VideoDetail, episode: Episode, forceRefresh: Boolean): Episode =
+                error("resolve failed")
+        }
+        val engine = Engine()
+        val controller = controller(engine, repository, fullDetail = detail)
+        controller.openVideo("video")
+        assertTrue(controller.prepare(detail, first))
+        assertTrue(controller.beginListening("listen", controller.selectionToken))
+        engine.currentPosition = 9_000L
+
+        assertEquals(EpisodeSwitchResult.Failed, controller.selectListeningEpisode(second))
+        assertEquals("first", controller.activeSession?.episode?.episodeKey)
+        assertEquals(9_000L, controller.currentPositionMs)
+    }
+
     @Test fun `screen off keeps the listening session playing and stale handoffs cannot change its mode`() {
         var interactive = true
         val engine = Engine()

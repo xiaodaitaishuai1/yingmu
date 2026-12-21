@@ -213,6 +213,15 @@ rtk proxy bash gradlew :app:connectedDebugAndroidTest \
 - `OfflineDownloadDeviceTest#offlineListeningSkipsMissingDownloadAndReturnsToTheCurrentEpisode` 在离线听视频页跳过未下载的一集，定位后立即返回。修复前详情页恢复时播放器视图没有绑定播放实例。修复后确认详情页回到前台，保留当前下载剧集、4 秒进度和暂停状态，并重新绑定视频画面。
 - API 35 手机模拟器通过上述离线用例及 `PlayerExperienceDeviceTest#listenVideoContinuesWithAudioOnlyAndReturnsToVideo`。离线用例使用回环服务器，运行时临时停用模拟器 HTTP 代理，测试结束后恢复原设置。
 
+## 2026-12-21 听视频集数与视觉优化（#83）
+
+- 在 Pixel 7a（API 37）上验证听视频页显示「第 01 集 · 共 2 集」，打开「全部选集」弹层并切换到第 02 集；页面集数立即更新，返回播放详情页后仍为 `qa-second`。重复选择当前集保留原进度与暂停状态，非法集数不会改变当前会话，解析失败会恢复原集并保留进度。
+- `PlayerExperienceDeviceTest#listenVideoShowsEpisodePickerAndSwitchesSelectedEpisode` 通过；系统字体放大至 1.5 倍后再次执行该用例通过，当前集入口、标题和选集弹层仍可操作。
+- `PlayerExperienceDeviceTest#listenVideoContinuesWithAudioOnlyAndReturnsToVideo` 在手机浅色、手机深色配置通过，确认听视频仅选择音频轨、上一集／下一集可用状态正确、Home 后继续播放、媒体通知可返回听视频页、返回详情页恢复当前集与播放状态。
+- `OfflineDownloadDeviceTest#offlineListeningSkipsMissingDownloadAndReturnsToTheCurrentEpisode` 通过，确认离线状态只允许已下载剧集，方向切集跳过缺失下载，返回详情页恢复当前下载剧集、进度和暂停状态。
+- 手机使用物理配置 1080×2400、420 dpi；平板使用模拟配置 1600×2560、320 dpi。浅色、深色截图分别保存在 `artifacts/detail-page/listen-video-episodes/phone/light/`、`phone/dark/`、`tablet/light/`、`tablet/dark/`，每张为 `01-listen-video.png`。平板用例在产出目标页截图后的后续横竖屏清理阶段未自动退出，已单独终止测试进程；目标页截图与手机功能用例不受影响，设备尺寸和密度已恢复为物理值。
+- `OfflinePlaybackControllerTest` 与 `ListenVideoLayoutTest` 覆盖在线任意选集、当前集重复选择、离线下载限制、无效集数、失败回滚和页面布局约束。
+
 ## 系列作品与相关推荐双区块及页内回退栈（#77–#80）
 
 ### 2026-12-16 推荐分类、番剧季数与重试回归

@@ -172,6 +172,15 @@ class VideoPlaybackController internal constructor(
         val shouldPlay: Boolean,
     )
 
+    private data class ListeningSessionSnapshot(
+        val session: ActivePlaybackSession,
+        val position: Long,
+        val shouldPlay: Boolean,
+        val animeLine: AnimeLineKey?,
+        val playedLine: PlayedLine?,
+        val playedLineSaved: Boolean,
+    )
+
     private var animeStartup: CompletableDeferred<Boolean>? = null
     private val animeRecoveryScope = CoroutineScope(animeRecoveryDispatcher + SupervisorJob())
     private var animeRecoveryJob: Job? = null
@@ -697,6 +706,84 @@ class VideoPlaybackController internal constructor(
         val current = activeSession ?: return EpisodeSwitchResult.Unavailable
         val download = adjacentListeningDownload(current, offset) ?: return EpisodeSwitchResult.Unavailable
         return loadOfflineDownload(download.id)
+    }
+
+    internal suspend fun selectListeningEpisode(episode: Episode): EpisodeSwitchResult {
+        if (!isListening || isLoading) return EpisodeSwitchResult.Unavailable
+        val active = activeSession
+        val failure = animePlaybackFailure?.takeIf { it.detail?.mediaKey == requestedMediaKey }
+        val detail = active?.detail ?: failure?.detail ?: return EpisodeSwitchResult.Unavailable
+        val canonicalEpisode = detail.episodes.firstOrNull {
+            it.episodeKey == episode.episodeKey && it.uniqueId == episode.uniqueId
+        } ?: return EpisodeSwitchResult.Unavailable
+        if (detail.mediaKey != requestedMediaKey ||
+            detail.episodes.none { it.episodeKey == canonicalEpisode.episodeKey }
+        ) return EpisodeSwitchResult.Unavailable
+        if (active?.episode?.episodeKey == canonicalEpisode.episodeKey) {
+            return EpisodeSwitchResult.Switched(active.episode)
+        }
+        val snapshot = listeningSessionSnapshot()
+        val result = if (isOffline) {
+            val download = offlineCatalog?.completed(detail.mediaKey)
+                ?.firstOrNull { it.episode.episodeKey == canonicalEpisode.episodeKey }
+                ?: return EpisodeSwitchResult.Unavailable
+            loadOfflineDownload(download.id)
+        } else {
+            loadEpisode(detail, canonicalEpisode, startPlaying = true)
+        }
+        if (result !is EpisodeSwitchResult.Switched) {
+            snapshot?.let(::restoreListeningSession)
+        }
+        return result
+    }
+
+    private fun listeningSessionSnapshot(): ListeningSessionSnapshot? = activeSession?.let { session ->
+        ListeningSessionSnapshot(
+            session = session,
+            position = currentPositionMs,
+            shouldPlay = playWhenReady,
+            animeLine = activeAnimeLine,
+            playedLine = activePlayedLine,
+            playedLineSaved = playedLineSaved,
+        )
+    }
+
+    private fun restoreListeningSession(snapshot: ListeningSessionSnapshot) {
+        if (released || isLoading) return
+        val current = activeSession
+        if (current?.detail?.mediaKey == snapshot.session.detail.mediaKey &&
+            current.episode.episodeKey == snapshot.session.episode.episodeKey
+        ) return
+        animePlaybackFailure = null
+        sleepTimer.onSelection(snapshot.session.detail.mediaKey, snapshot.session.episode.episodeKey)
+        replacingMedia = true
+        try {
+            engine.clearMedia()
+        } finally {
+            replacingMedia = false
+        }
+        paused = !snapshot.shouldPlay
+        val restored = runCatching {
+            prepareEpisode(
+                detail = snapshot.session.detail,
+                episode = snapshot.session.episode,
+                startPositionMs = snapshot.position,
+                shouldPlay = snapshot.shouldPlay,
+                offlineDownloadId = snapshot.session.offlineDownloadId,
+                applyIntro = false,
+            )
+        }.getOrDefault(false)
+        activeAnimeLine = snapshot.animeLine
+        activePlayedLine = snapshot.playedLine
+        playedLineSaved = snapshot.playedLineSaved
+        if (!restored) {
+            activeDetail = null
+            activeEpisode = null
+            activeOfflineDownloadId = null
+            activeAnimeLine = null
+            activePlayedLine = null
+        }
+        notifyState()
     }
 
     suspend fun advanceToNextEpisodeIfEnded(): EpisodeSwitchResult = advanceAutomatically()

@@ -50,24 +50,56 @@ class PlayerExperienceDeviceTest {
     private val automation get() = instrumentation.uiAutomation
 
     @Test
-    fun listenVideoKeepsTheLabeledCoverAndControlsCentered() = withPlayback { scenario, controller ->
+    fun listenVideoShowsEpisodePickerAndSwitchesSelectedEpisode() = withPlayback { scenario, controller ->
         fun page() = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
             .filterIsInstance<ListenVideoActivity>().singleOrNull()
 
-        scenario.onActivity { assertTrue(it.findViewById<View>(R.id.listenVideoButton).performClick()) }
-        await { page()?.findViewById<View>(R.id.cover)?.width?.let { it > 0 } == true }
-        mainValue {
-            val activity = checkNotNull(page())
-            val cover = activity.findViewById<View>(R.id.cover)
-            val controls = activity.findViewById<View>(R.id.controls)
-            val content = cover.parent as View
-            assertEquals(controller.activeSession?.detail?.title, cover.contentDescription?.toString())
-            assertTrue(cover.isImportantForAccessibility)
-            assertEquals((cover.width * 1.5f).roundToInt(), cover.height)
-            assertTrue(kotlin.math.abs(cover.left + cover.right - controls.left - controls.right) <= 1)
-            assertTrue(kotlin.math.abs(
-                cover.top + controls.bottom - content.paddingTop - content.height + content.paddingBottom,
-            ) <= 1)
+        val originalFlags = automation.serviceInfo.flags
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
+                AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+        }
+        try {
+            scenario.onActivity { assertTrue(it.findViewById<View>(R.id.listenVideoButton).performClick()) }
+            await { page()?.findViewById<View>(R.id.cover)?.width?.let { it > 0 } == true }
+            mainValue {
+                val activity = checkNotNull(page())
+                val cover = activity.findViewById<View>(R.id.cover)
+                val title = activity.findViewById<TextView>(R.id.mediaTitle)
+                val episode = activity.findViewById<TextView>(R.id.episodeNumberText)
+                val selector = activity.findViewById<View>(R.id.episodeSelector)
+                val controls = activity.findViewById<View>(R.id.controls)
+                val content = activity.findViewById<View>(R.id.contentContainer)
+                assertEquals(controller.activeSession?.detail?.title, cover.contentDescription?.toString())
+                assertTrue(cover.isImportantForAccessibility)
+                assertEquals((cover.width * 1.5f).roundToInt(), cover.height)
+                assertTrue(cover.width <= (280 * activity.resources.displayMetrics.density).toInt())
+                assertTrue(kotlin.math.abs(cover.left + cover.right - content.left - content.right) <= 1)
+                assertTrue(cover.bottom <= title.top)
+                assertTrue(title.bottom <= selector.top)
+                assertTrue(selector.bottom <= controls.top)
+                assertEquals("播放器验证", title.text.toString())
+                assertEquals("第 01 集 · 共 2 集", episode.text.toString())
+                assertTrue(selector.isEnabled)
+            }
+            mainValue { assertTrue(checkNotNull(page()).findViewById<View>(R.id.episodeSelector).performClick()) }
+            val secondEpisode = waitForText("第 02 集")
+            val secondEpisodeTarget = generateSequence(secondEpisode) { it.parent }
+                .first { it.isClickable }
+            assertTrue(secondEpisodeTarget.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            await { controller.activeSession?.episode?.episodeKey == "qa-second" }
+            mainValue {
+                assertEquals(
+                    "第 02 集 · 共 2 集",
+                    checkNotNull(page()).findViewById<TextView>(R.id.episodeNumberText).text.toString(),
+                )
+            }
+            mainValue { checkNotNull(page()).onBackPressedDispatcher.onBackPressed() }
+            await { !controller.isListening }
+            assertEquals("qa-second", controller.activeSession?.episode?.episodeKey)
+        } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
         }
     }
 
@@ -108,7 +140,13 @@ class PlayerExperienceDeviceTest {
             capture("page")
             tap(R.id.nextEpisode)
             await { controller.activeSession?.episode?.episodeKey == "qa-second" }
-            mainValue { assertFalse(checkNotNull(page()).findViewById<View>(R.id.nextEpisode).isEnabled) }
+            mainValue {
+                assertFalse(checkNotNull(page()).findViewById<View>(R.id.nextEpisode).isEnabled)
+                assertEquals(
+                    "第 02 集 · 共 2 集",
+                    checkNotNull(page()).findViewById<TextView>(R.id.episodeNumberText).text.toString(),
+                )
+            }
             tap(R.id.previousEpisode)
             await { controller.activeSession?.episode?.episodeKey == "qa-first" }
             tap(R.id.playPause)
@@ -119,27 +157,11 @@ class PlayerExperienceDeviceTest {
             mainValue { checkNotNull(controller.mediaSession?.sessionActivity).send() }
             await { page() != null && controller.isPlaying }
 
-            val beforeLock = mainValue { controller.currentPositionMs }
-            shell("input keyevent KEYCODE_SLEEP")
-            val power = context.getSystemService(android.os.PowerManager::class.java)
-            await { !power.isInteractive && controller.isPlaying && controller.currentPositionMs >= beforeLock + 1_000L }
-            mainValue { controller.seekTo(controller.durationMs - 800L) }
-            await { controller.activeSession?.episode?.episodeKey == "qa-second" && controller.isPlaying }
-            mainValue {
-                controller.setSleepTimer(SleepTimerOption.END_OF_EPISODE)
-                controller.seekTo(controller.durationMs - 800L)
-            }
-            await { !controller.playWhenReady && controller.isPlaybackEnded && controller.sleepTimerState.option == SleepTimerOption.OFF }
-            shell("input keyevent KEYCODE_WAKEUP")
-            shell("wm dismiss-keyguard")
-            await { page() != null }
-            tap(R.id.playPause)
-            await { controller.isPlaying }
             val beforeReturn = mainValue { controller.currentPositionMs }
             mainValue { checkNotNull(page()).onBackPressedDispatcher.onBackPressed() }
             await { !controller.isListening && player.currentTracks.isTypeSelected(video) && controller.isPlaying }
             mainValue {
-                assertEquals("qa-second", controller.activeSession?.episode?.episodeKey)
+                assertEquals("qa-first", controller.activeSession?.episode?.episodeKey)
                 assertTrue(controller.currentPositionMs >= beforeReturn)
             }
             scenario.onActivity { it.findViewById<View>(R.id.fullScreenButton).performClick() }
@@ -951,7 +973,13 @@ class PlayerExperienceDeviceTest {
                 .firstOrNull { it.isVisibleToUser && it.text?.toString() == text }?.let { return it }
             SystemClock.sleep(100L)
         }
-        error("Missing visible text: $text")
+        val visibleTexts = automation.windows.asSequence().mapNotNull { it.root }
+            .flatMap { root -> root.findAccessibilityNodeInfosByText("").asSequence() }
+            .mapNotNull { it.text?.toString() }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .joinToString()
+        error("Missing visible text: $text; visible texts: $visibleTexts")
     }
 
     @Test

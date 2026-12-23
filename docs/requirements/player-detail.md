@@ -29,6 +29,7 @@
 | #60 | 独立听视频页只播放音频，提供封面、影片与集数信息、上一集、播放／暂停、下一集 | 已验收 | `ListenVideoActivity`、`VideoPlaybackController`、`activity_listen_video.xml` | `artifacts/detail-page/listen-video-episodes/{phone,tablet}/{light,dark}/01-listen-video.png` |
 | #61 | 关屏或锁屏后继续播放 | 未修 | `ListenVideoService`、`VideoPlaybackController` | 待设备验收 |
 | #83 | 听视频页显示当前集与总集数，可从“全部选集”弹层自选在线剧集播放；离线仅允许选择已下载剧集，并升级为沉浸式卡片布局 | 已验收 | `ListenVideoActivity`、`VideoPlaybackController`、`EpisodePickerSheet`、`activity_listen_video.xml` | `artifacts/detail-page/listen-video-episodes/{phone,tablet}/{light,dark}/01-listen-video.png` · [设备复验](../validation/player-detail.md#2026-12-21-听视频集数与视觉优化83) |
+| #84 | 播放详情页按 Home 离开后，系统画中画失败时保留完整详情或全屏布局，返回应用不自动切换应用内小窗，当前集与进度保持不变；返回键主动进入应用内小窗的行为保留 | 已验收 | `VideoPlayerActivity.onUserLeaveHint`、`VideoPlayerActivity.onStart` | [设备回归与截图](../validation/player-detail.md#2026-12-23-home-返回详情页回归84) |
 
 ### Android 播放详情
 

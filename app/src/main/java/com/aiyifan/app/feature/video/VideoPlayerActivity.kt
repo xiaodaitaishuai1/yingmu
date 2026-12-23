@@ -1764,9 +1764,11 @@ class VideoPlayerActivity : AppCompatActivity() {
         if (!ScreenOffPlaybackObserver.canPlay(this)) return
         when (currentDestination()) {
             PlaybackDestination.PICTURE_IN_PICTURE -> {
-                if (!enterSystemPictureInPicture() && !isFullScreen) {
-                    showInAppMiniPlayer()
-                }
+                // Home is a lifecycle transition. If system PiP is denied, keep the
+                // current detail/fullscreen layout so returning from the launcher can
+                // reattach the main player surface. The in-app mini player remains an
+                // explicit back-navigation action and is not an automatic Home fallback.
+                enterSystemPictureInPicture()
             }
 
             PlaybackDestination.OVERLAY,

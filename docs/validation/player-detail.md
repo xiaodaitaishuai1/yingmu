@@ -191,6 +191,15 @@ Pixel 6（API 36，420 dpi 手机及 260 dpi 模拟平板宽度）浅深色检�
 - `systemPipContainsOnlyVideoAndReturnsToDetail` 在小窗中主动重建播放页，核对新页面的详情区隐藏且播放器铺满窗口。`systemPipFromFullscreenContainsOnlyVideo` 核对展开后回到横屏。两项都通过系统菜单暂停、继续并展开，检查剧集和进度。
 - 手机的重复布局回调与关闭系统画中画权限回归通过。调试包、设备测试包、Android Lint 和 12 项播放器布局及生命周期单测通过。
 
+## 2026-12-23 Home 返回详情页回归（#84）
+
+- 修复 `VideoPlayerActivity.onUserLeaveHint` 在系统画中画被拒时自动调用应用内小窗的问题。按 Home 离开时保留主播放器布局，返回键主动进入应用内小窗的路径不变。
+- 新增 `PlayerExperienceDeviceTest#launcherReturnRestoresPortraitDetailWhenSystemPipIsDenied`，覆盖竖屏详情页的当前集、进度、主播放器挂接和应用内小窗隐藏状态；原有横屏全屏回归用例继续保留。
+- `:app:assembleDebug`、目标播放器单元测试和 `:app:lintDebug` 通过。全量 Android instrumentation 仍会被既有测试源码引用的缺失资源 ID 阻塞，包括 `episodePreviewScroll`、`searchSkeletonText`、`anime_search_source`、`episodePreviewContainer` 等。本次使用临时 source set 仅编译播放器设备测试及其 FixtureServer，未修改这些无关测试。
+- 在 Android Studio Device Manager 的可见模拟器 `soloRootAndroid11`（API 30，序列号 `emulator-5574`）上通过 `launcherReturnRestoresPortraitDetailWhenSystemPipIsDenied`、`launcherReturnRestoresFullscreenWhenSystemPipIsDenied`、`systemPipContainsOnlyVideoAndReturnsToDetail` 和 `systemPipFromFullscreenContainsOnlyVideo`。模拟器当前未配置 HTTP 代理，这些用例使用本地 FixtureServer，未访问线上接口。
+- 竖屏 Home 返回后的验收截图位于 `artifacts/player-home-return/home-return-portrait-detail.png`，画面显示主播放器、详情区和第 02 集仍在，应用内小窗未出现。
+- 按后续真机要求，在 Pixel 6（Android 14，序列号 `19121FDF6001XB`）上重新安装 Debug 包并通过同一组 4 个播放器设备用例。真机系统代理为 `:0`，本次用例同样只使用本地 FixtureServer。真机截图位于 `artifacts/player-home-return/pixel6-home-return-portrait-detail.png`。
+
 ## Android 播放详情移除相关推荐（#82，原编号 #56）
 
 - Pixel 7a（API 37）在手机默认配置（1080×2400、420 dpi）和平板模拟配置（1600×2560、320 dpi）下分别通过浅色、深色复验。使用 `PlayerExperienceDeviceTest#episodeRailCentersSelectionFromEitherSideAndPreservesUserScroll` 打开 30 集的普通影片详情，核对评论为空时正文在选集轨后仅保留 24dp 底部内边距，并验证横滑、切集及从全部集数面板回到当前集。截图存于 `artifacts/detail-page/remove-related-recommendations/` 下的 `phone-light`、`phone-dark`、`tablet-light` 和 `tablet-dark`。

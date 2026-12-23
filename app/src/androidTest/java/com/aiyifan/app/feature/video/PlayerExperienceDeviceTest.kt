@@ -343,6 +343,80 @@ class PlayerExperienceDeviceTest {
 
     @Test
     @androidx.test.filters.SdkSuppress(minSdkVersion = 26)
+    fun launcherReturnRestoresPortraitDetailWhenSystemPipIsDenied() = withSeededPlayback(startIndex = 1) { detail, controller ->
+        org.junit.Assume.assumeTrue(context.packageManager.hasSystemFeature(
+            android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE,
+        ))
+        val app = context.packageName
+        val operation = "PICTURE_IN_PICTURE"
+        val previousMode = requireNotNull(
+            Regex("(?:$operation|Default mode): (allow|ignore|deny|default|foreground)")
+                .find(shell("appops get $app $operation")),
+        ).groupValues[1]
+        val launcher = requireNotNull(context.packageManager.getLaunchIntentForPackage(app)?.component)
+        val launchCommand = "am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER " +
+            "-f 0x10200000 -n ${launcher.flattenToShortString()}"
+        val lifecycleMonitor = ActivityLifecycleMonitorRegistry.getInstance()
+        fun resumedActivities() = lifecycleMonitor.getActivitiesInStage(Stage.RESUMED)
+        var main: MainActivity? = null
+        var player: VideoPlayerActivity? = null
+        try {
+            shell("appops set $app $operation ignore")
+            assertTrue(shell("appops get $app $operation").contains("$operation: ignore"))
+            shell("$launchCommand --activity-clear-task")
+            await { resumedActivities().any { it is MainActivity } }
+            mainValue {
+                val mainActivity = resumedActivities().filterIsInstance<MainActivity>().single()
+                main = mainActivity
+                mainActivity.startActivity(VideoPlayerActivity.intent(mainActivity, detail.mediaKey))
+            }
+            await { controller.canSeek && resumedActivities().any { it is VideoPlayerActivity } }
+            val activity = mainValue {
+                resumedActivities().filterIsInstance<VideoPlayerActivity>().single().also {
+                    player = it
+                    controller.seekTo(2_000L)
+                    controller.togglePlayPause()
+                }
+            }
+            await { activity.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT && controller.isPlaying }
+            shell("input keyevent KEYCODE_HOME")
+            await { !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
+            val pausedPosition = mainValue {
+                assertFalse(activity.isInPictureInPictureMode)
+                assertFalse(controller.playWhenReady)
+                controller.currentPositionMs.also { assertTrue(it >= 2_000L) }
+            }
+
+            shell(launchCommand)
+            await { activity in resumedActivities() && activity.hasWindowFocus() }
+            mainValue {
+                assertEquals(
+                    "Returning from Home must restore the portrait detail page",
+                    View.GONE,
+                    activity.findViewById<View>(R.id.inAppMiniPlayer).visibility,
+                )
+                assertEquals(Configuration.ORIENTATION_PORTRAIT, activity.resources.configuration.orientation)
+                assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.playerContainer).visibility)
+                assertTrue(activity.findViewById<View>(R.id.contentScroll).isShown)
+                val playerView = activity.findViewById<androidx.media3.ui.PlayerView>(R.id.playerView)
+                assertNotNull(playerView.player)
+                assertTrue(playerView.useController)
+                assertEquals("qa-second", controller.activeSession?.episode?.episodeKey)
+                assertTrue(kotlin.math.abs(controller.currentPositionMs - pausedPosition) < 500L)
+                assertFalse(controller.playWhenReady)
+            }
+            screenshot("home-return-portrait-detail.png")
+        } finally {
+            mainValue {
+                player?.finish()
+                main?.finish()
+            }
+            shell("appops set $app $operation $previousMode")
+        }
+    }
+
+    @Test
+    @androidx.test.filters.SdkSuppress(minSdkVersion = 26)
     fun systemPipContainsOnlyVideoAndReturnsToDetail() = verifySystemPip(fullscreen = false)
 
     @Test

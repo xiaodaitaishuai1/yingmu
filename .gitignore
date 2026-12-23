@@ -20,6 +20,7 @@ local.properties
 /app-config.gradle
 *.jks
 *.keystore
+*.p12
 keystore.properties
 
 # 本地计划、预览和验证产物

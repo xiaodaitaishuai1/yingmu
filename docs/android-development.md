@@ -37,6 +37,15 @@
 
 追番入口默认启用。构建时可传 `-PenableAnime=false` 关闭。应用 ID 和版本由 `app-config.gradle` 提供，文件缺失时使用[公开配置示例](../app-config.gradle.example)。发布构建需要本机配置 `STORE_PATH`、`STORE_PASSWORD`、`KEY_ALIAS` 和 `KEY_PASSWORD`。签名文件和凭据留在本机。
 
+## Android 正式包与签名轮换
+
+影幕自 1.0.1 起使用签名轮换。发布时同步更新本机配置和公开示例的版本。在本机 `app-config.gradle` 中保留旧签名配置，并将 `ROTATION_DIR` 设为仓库外的绝对路径。该目录包含新密钥 `yingmu.p12`、密码文件 `password.txt` 和 `apksigner rotate` 生成的 `lineage.bin`。请妥善备份并限制访问。使用自有签名构建独立版本时可以留空，留空的包不能用于官方更新。
+
+Hermes 和 GitHub 发布均使用 `./gradlew :app:assembleRelease`（Windows 使用 `.\gradlew.bat :app:assembleRelease`）。对输出的 `app/build/outputs/apk/release/app-release.apk` 执行以下检查，确认无误后复制为 `yingmu.apk` 上传到 GitHub Release。
+
+- `apksigner verify --verbose --print-certs <APK>` 应通过 v2、v3 和 v3.1 校验。API 24～32 的证书须与旧正式包一致，API 33 起使用轮换后的证书。
+- `apksigner lineage --in <APK> --print-certs --verbose` 应按顺序列出旧、新证书，旧证书允许继承已安装数据并禁用回退。
+
 ## Robolectric 依赖目录
 
 Robolectric 运行时要下载 `android-all-instrumented` jar，合计约 400MB。Maven Central

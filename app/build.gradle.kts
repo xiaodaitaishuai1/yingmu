@@ -47,6 +47,7 @@ val STORE_PATH: String by project.extra
 val STORE_PASSWORD: String by project.extra
 val KEY_ALIAS: String by project.extra
 val KEY_PASSWORD: String by project.extra
+val ROTATION_DIR: String by project.extra
 
 val hasReleaseSigning = listOf(STORE_PATH, STORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD).all { it.isNotBlank() }
 
@@ -136,6 +137,39 @@ fun robolectricDepsDir(): File? {
         ?: providers.environmentVariable("ROBOLECTRIC_DEPS_DIR").orNull
         ?: return null
     return file(configured).takeIf { it.isDirectory }
+}
+
+// Rotate the finished APK in place so assembleRelease and Hermes use the same artifact.
+if (hasReleaseSigning && ROTATION_DIR.isNotBlank()) {
+    val signingDir = file(ROTATION_DIR)
+    val lineage = signingDir.resolve("lineage.bin")
+    val newKey = signingDir.resolve("yingmu.p12")
+    val password = signingDir.resolve("password.txt")
+    val oldKey = file(STORE_PATH)
+    val signer = androidComponents.sdkComponents.sdkDirectory.map {
+        it.file("build-tools/${android.buildToolsVersion}/lib/apksigner.jar")
+    }
+    val apk = layout.buildDirectory.file("outputs/apk/release/app-release.apk")
+    val javaBin = File(System.getProperty("java.home"), "bin/java")
+    tasks.matching { it.name == "packageRelease" }.configureEach {
+        inputs.file(lineage)
+        inputs.file(newKey)
+        inputs.file(signer)
+        doLast {
+            val process = ProcessBuilder(
+                javaBin.absolutePath, "-jar", signer.get().asFile.absolutePath, "sign",
+                "--rotation-min-sdk-version", "33", "--lineage", lineage.absolutePath,
+                "--ks", oldKey.absolutePath, "--ks-key-alias", KEY_ALIAS,
+                "--ks-pass", "env:OLD_STORE_PASSWORD", "--key-pass", "env:OLD_KEY_PASSWORD",
+                "--next-signer", "--ks", newKey.absolutePath,
+                "--ks-pass", "file:${password.absolutePath}",
+                "--v4-signing-enabled", "false", apk.get().asFile.absolutePath,
+            )
+            process.environment()["OLD_STORE_PASSWORD"] = STORE_PASSWORD
+            process.environment()["OLD_KEY_PASSWORD"] = KEY_PASSWORD
+            check(process.inheritIO().start().waitFor() == 0) { "Release APK signing rotation failed" }
+        }
+    }
 }
 
 tasks.configureEach {

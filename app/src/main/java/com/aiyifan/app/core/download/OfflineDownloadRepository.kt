@@ -73,6 +73,9 @@ class OfflineDownloadRepository(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private fun mutation(id: String) = runtime.mutations.getOrPut(id) { Mutex() }
     private val refreshLock = Mutex()
+    // 仅主线程访问。扫描期间到达的 Media3 事件必须让下一次读取重新同步。
+    private var indexRevision = 0L
+    private var loadedRevision = -1L
     // 必须早于 init 块声明：init 里的 refresh() 会经 Main.immediate 同步执行，
     // 若此字段在 init 之后初始化，构造期就会对 null 解引用。
     private val refreshCoalescer = RefreshCoalescer()
@@ -111,7 +114,6 @@ class OfflineDownloadRepository(
         manager.addListener(object : DownloadManager.Listener {
             override fun onInitialized(downloadManager: DownloadManager) {
                 initialized.complete(Unit)
-                refresh()
             }
             override fun onDownloadChanged(downloadManager: DownloadManager, download: Download, finalException: Exception?) {
                 if (finalException != null) {
@@ -131,7 +133,7 @@ class OfflineDownloadRepository(
         scope.launch {
             while (isActive) {
                 delay(1_000)
-                if (manager.currentDownloads.any { it.state == Download.STATE_DOWNLOADING }) refreshNow()
+                updateActiveProgress()
             }
         }
     }
@@ -260,7 +262,7 @@ class OfflineDownloadRepository(
         return runtime.removeCompleted(targets) { remove(it.id, it.download) }
     }
 
-    suspend fun awaitLoaded() = withContext(Dispatchers.Main.immediate) { refreshNow() }
+    suspend fun awaitLoaded() = withContext(Dispatchers.Main.immediate) { refreshNow(force = false) }
 
     fun get(id: String): DownloadTask? = tasks.value.firstOrNull { it.id == id }
 
@@ -271,12 +273,12 @@ class OfflineDownloadRepository(
     fun filmSnapshot(mediaKey: String): VideoDetail? = runtime.snapshots.cachedFilm(mediaKey)
     fun rememberFilm(detail: VideoDetail) {
         scope.launch {
+            awaitLoaded()
+            if (tasks.value.none { it.metadata?.detail?.mediaKey == detail.mediaKey }) return@launch
             runtime.filmMutation(detail.mediaKey).withLock {
-                awaitLoaded()
                 if (tasks.value.any { it.metadata?.detail?.mediaKey == detail.mediaKey }) {
                     try {
                         withContext(Dispatchers.IO) { runtime.snapshots.saveFilm(detail) }
-                        refreshNow()
                     } catch (_: IOException) { /* Existing offline entries remain usable without enrichment. */ }
                 }
             }
@@ -372,7 +374,10 @@ class OfflineDownloadRepository(
     }
 
     fun refresh() {
-        scope.launch { refreshCoalesced() }
+        scope.launch {
+            indexRevision++
+            refreshCoalesced()
+        }
     }
 
     /**
@@ -388,7 +393,7 @@ class OfflineDownloadRepository(
         // 会让 running 标志在异常路径上永久为 true，此后所有刷新都被丢弃。
         while (true) {
             try {
-                refreshNow()
+                refreshNow(force = false)
             } catch (error: Exception) {
                 if (error is kotlinx.coroutines.CancellationException) {
                     refreshCoalescer.finish()
@@ -424,8 +429,10 @@ class OfflineDownloadRepository(
         refresh()
     }
 
-    private suspend fun refreshNow() = refreshLock.withLock {
+    private suspend fun refreshNow(force: Boolean = true) = refreshLock.withLock {
         initialized.await()
+        if (!force && loadedRevision == indexRevision) return@withLock
+        val revision = indexRevision
         val persisted = try {
             withContext(Dispatchers.IO) {
                 manager.downloadIndex.getDownloads().use { cursor ->
@@ -437,24 +444,52 @@ class OfflineDownloadRepository(
         }
         val active = manager.currentDownloads.associateBy { it.request.id }
         mutableTasks.value = withContext(Dispatchers.IO) {
-            persisted.map { active[it.request.id] ?: it }.map { download ->
-                val original = DownloadMetadata.decode(download.request.data)
-                val prepared = if (isDeferred(download.request)) runtime.snapshots.source(download.request.id)
-                    ?.takeIf { it.generation == original?.generation }?.request else download.request
-                val metadata = prepared?.let { DownloadMetadata.decode(it.data) } ?: original
-                metadata?.detail?.mediaKey?.let(runtime.snapshots::film)
-                val retry = original?.takeIf {
-                    it.retryBytes > 0 && download.bytesDownloaded == 0L && download.contentLength <= 0 &&
-                        download.state != Download.STATE_COMPLETED
-                }
-                DownloadTask(download, metadata,
-                    bytesDownloaded = retry?.retryBytes ?: download.bytesDownloaded,
-                    percentDownloaded = retry?.retryPercent ?: download.percentDownloaded,
-                    failure = failureNotes.getString(download.request.id, null)
-                    ?.let { name -> DownloadFailure.entries.firstOrNull { it.name == name } },
-                    preparing = retry == null && prepared == null && download.state == Download.STATE_DOWNLOADING)
-            }.sortedByDescending { it.download.startTimeMs }
+            persisted.map { toTask(active[it.request.id] ?: it) }.sortedByDescending { it.download.startTimeMs }
         }
+        loadedRevision = revision
+    }
+
+    // Media3 原地更新 DownloadProgress。只重建活跃项，同时检查延迟解析的片源是否已就绪。
+    private suspend fun updateActiveProgress() {
+        if (manager.currentDownloads.none { it.state == Download.STATE_DOWNLOADING }) return
+        refreshLock.withLock {
+            val active = manager.currentDownloads.filter { it.state == Download.STATE_DOWNLOADING }
+                .associateBy { it.request.id }
+            val previous = mutableTasks.value
+            val updated = withContext(Dispatchers.IO) {
+                previous.map { task ->
+                    val download = active[task.id]
+                    when {
+                        download == null || task.download !== download -> task
+                        task.preparing || task.bytesDownloaded > download.bytesDownloaded -> toTask(download)
+                        else -> task.copy(bytesDownloaded = download.bytesDownloaded, percentDownloaded = download.percentDownloaded)
+                    }
+                }
+            }
+            mutableTasks.value = updated
+        }
+    }
+
+    private fun toTask(download: Download): DownloadTask {
+        val original = DownloadMetadata.decode(download.request.data)
+        val prepared = if (isDeferred(download.request)) runtime.snapshots.source(download.request.id)
+            ?.takeIf { it.generation == original?.generation }?.request else download.request
+        val metadata = if (prepared == null || prepared === download.request) {
+            original
+        } else {
+            DownloadMetadata.decode(prepared.data) ?: original
+        }
+        metadata?.detail?.mediaKey?.let(runtime.snapshots::film)
+        val retry = original?.takeIf {
+            it.retryBytes > 0 && download.bytesDownloaded == 0L && download.contentLength <= 0 &&
+                download.state != Download.STATE_COMPLETED
+        }
+        return DownloadTask(download, metadata,
+            bytesDownloaded = retry?.retryBytes ?: download.bytesDownloaded,
+            percentDownloaded = retry?.retryPercent ?: download.percentDownloaded,
+            failure = failureNotes.getString(download.request.id, null)
+            ?.let { name -> DownloadFailure.entries.firstOrNull { it.name == name } },
+            preparing = retry == null && prepared == null && download.state == Download.STATE_DOWNLOADING)
     }
 
     private suspend fun readDownload(id: String): Download? =

@@ -20,6 +20,7 @@ import androidx.fragment.app.Fragment
 import androidx.media3.exoplayer.offline.Download
 import com.aiyifan.app.R
 import com.aiyifan.app.core.data.AppGraph
+import com.aiyifan.app.core.data.readHistoryOrNull
 import com.aiyifan.app.core.ui.ThemeMode
 import com.aiyifan.app.core.ui.ThemePreferenceStore
 import com.aiyifan.app.core.ui.applySystemBarsPadding
@@ -267,7 +268,7 @@ class MineFragment : Fragment() {
 
     private fun refreshPresentation(themePreferenceStore: ThemePreferenceStore) {
         viewLifecycleOwner.lifecycleScope.launch {
-            val count = AppGraph.catalogRepository.getHistory().size
+            val count = readHistoryOrNull { AppGraph.catalogRepository.historyCount() } ?: return@launch
             _binding?.historyCount?.text = getString(R.string.mine_history_count_summary, count)
         }
         binding.favoriteCount.text = getString(

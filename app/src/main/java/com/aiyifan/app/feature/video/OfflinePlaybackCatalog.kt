@@ -31,7 +31,10 @@ internal class RepositoryOfflinePlaybackCatalog(
     }
 
     override fun completed(mediaKey: String): List<OfflinePlaybackEntry> =
-        repository.completed(mediaKey).mapNotNull { get(it.id) }.sortedBy { it.episodeOrder }
+        repository.completed(mediaKey).mapNotNull { task ->
+            val metadata = task.metadata ?: return@mapNotNull null
+            OfflinePlaybackEntry(task.id, metadata.detail, metadata.episode, metadata.episodeOrder)
+        }
 
     override fun snapshot(mediaKey: String): VideoDetail? = repository.filmSnapshot(mediaKey)
 }

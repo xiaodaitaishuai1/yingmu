@@ -114,6 +114,10 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var playbackJob: Job? = null
     private var automaticAdvanceJob: Job? = null
     private var detailJob: Job? = null
+    private val detailLoader by lazy {
+        val downloads = AppGraph.downloadRepository
+        PlayerDetailLoader(AppGraph.catalogRepository, RepositoryOfflinePlaybackCatalog(downloads), downloads::awaitLoaded)
+    }
     private var prefetchJob: Job? = null
     private enum class DetailState { Loading, Content, Failed, MissingAnimeConfig }
     private var detailState = DetailState.Loading
@@ -610,16 +614,7 @@ class VideoPlayerActivity : AppCompatActivity() {
             renderDetailState(DetailState.Loading)
             detailJob = lifecycleScope.launch {
                 try {
-                    AppGraph.downloadRepository.awaitLoaded()
-                    val cachedEpisode = AppGraph.downloadRepository.get(downloadId)?.metadata?.episode
-                    val history = try {
-                        cachedEpisode?.let { AppGraph.catalogRepository.getEpisodeHistory(mediaKey, it.episodeKey) }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (error: Exception) {
-                        Log.w(TAG, "Offline resume history unavailable: ${error.javaClass.simpleName}")
-                        null
-                    }
+                    val history = detailLoader.offlineHistory(mediaKey, downloadId)
                     ensureActive()
                     if (token != playbackController.selectionToken || offlineDownloadId != downloadId) return@launch
                     val result = playbackController.loadOfflineDownload(downloadId, history?.progressMs ?: 0L, history?.durationMs ?: 0L)
@@ -731,96 +726,45 @@ class VideoPlayerActivity : AppCompatActivity() {
         renderDetailState(DetailState.Loading)
         renderAnimePlaybackRetry()
         detailJob = lifecycleScope.launch {
-            AppGraph.downloadRepository.awaitLoaded()
-            val localCompleted = AppGraph.downloadRepository.completed(mediaKey)
-            val loadedDetail = try {
-                AppGraph.catalogRepository.getVideoDetail(mediaKey).also {
-                    detailFromLocalFallback = false
-                    isNetworkLost = !PlayerOfflineRelatedHelper.isNetworkConnected(this@VideoPlayerActivity)
-                }
+            val autoPlay = autoPlayAnimeRequested
+            val result = try {
+                detailLoader.load(mediaKey, pendingEpisodeNumber, autoPlay)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 ensureActive()
                 if (!ownsPlaybackSelection()) return@launch
-                val fallback = localCompleted.firstOrNull()?.let { first ->
-                    AppGraph.downloadRepository.filmSnapshot(mediaKey) ?: first.metadata?.detail
-                }
-                if (fallback != null) {
-                    isNetworkLost = !PlayerOfflineRelatedHelper.isNetworkConnected(this@VideoPlayerActivity)
-                    detailFromLocalFallback = true
-                    fallback
-                } else {
-                    Log.w(TAG, "Detail request failed: ${error.javaClass.simpleName}")
-                    val state = if (error is AnimeConfigMissing) DetailState.MissingAnimeConfig else DetailState.Failed
-                    renderDetailState(state)
-                    return@launch
-                }
-            }
-            if (playbackTraceOn()) playbackTraceMark("detailLoaded")
-            val history = try {
-                AppGraph.catalogRepository.latestHistory(setOf(mediaKey))[mediaKey]
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Log.w(TAG, "Resume history unavailable: ${error.javaClass.simpleName}")
-                null
+                Log.w(TAG, "Detail request failed: ${error.javaClass.simpleName}")
+                renderDetailState(if (error is AnimeConfigMissing) DetailState.MissingAnimeConfig else DetailState.Failed)
+                return@launch
             }
             ensureActive()
             if (!ownsPlaybackSelection()) return@launch
-            if (playbackTraceOn()) playbackTraceMark("historyLoaded")
+            val loadedDetail = result.detail
+            detailFromLocalFallback = result.localFallback
+            isNetworkLost = !PlayerOfflineRelatedHelper.isNetworkConnected(this@VideoPlayerActivity)
             detail = loadedDetail
             AppGraph.downloadRepository.rememberFilm(loadedDetail)
             renderDetail(loadedDetail)
             renderAnimePlaybackRetry()
             AppGraph.catalogRepository.markFavoriteEpisodesKnown(loadedDetail)
-            val autoPlay = autoPlayAnimeRequested
             autoPlayAnimeRequested = false
-            val requestedEpisodeNumber = pendingEpisodeNumber
             pendingEpisodeNumber = null
             intent.removeExtra(EXTRA_EPISODE_NUMBER)
-            val cachedKeys = localCompleted.mapNotNullTo(mutableSetOf()) { it.metadata?.episode?.episodeKey }
-            val fallbackCachedEpisode = loadedDetail.episodes.firstOrNull { it.episodeKey in cachedKeys }
-            val explicitEpisode = PlaybackResumePolicy.episodeForNumber(loadedDetail, requestedEpisodeNumber)
-            val explicitHistory = if (explicitEpisode != null) {
-                history?.takeIf { it.episodeKey == explicitEpisode.episodeKey }
-                    ?: try {
-                        AppGraph.catalogRepository.getEpisodeHistory(mediaKey, explicitEpisode.episodeKey)
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        null
-                    }
-            } else null
-            ensureActive()
-            if (!ownsPlaybackSelection()) return@launch
-            val explicitTarget = if (requestedEpisodeNumber != null && explicitEpisode != null) {
-                PlaybackResumePolicy.explicitTarget(loadedDetail, requestedEpisodeNumber, explicitHistory)
-            } else null
-            val target = explicitTarget ?: if (autoPlay || !mediaKey.isAnimeKey() || history != null) {
-                PlaybackResumePolicy.target(loadedDetail, history)
-            } else if (fallbackCachedEpisode != null) {
-                PlaybackResumeTarget(fallbackCachedEpisode, 0L)
-            } else null
+            val target = result.target
             if (target != null) {
-                val targetIsCached = target.episode.episodeKey in cachedKeys
-                val savedDuration = if (explicitTarget != null) {
-                    explicitHistory?.durationMs ?: 0L
-                } else {
-                    history?.takeIf { it.episodeKey == target.episode.episodeKey }?.durationMs ?: 0L
-                }
                 loadEpisodePlayback(
                     loadedDetail,
                     target.episode,
                     resumePositionMs = target.positionMs,
-                    replacePending = explicitTarget != null,
-                    startPlaying = explicitTarget != null || autoPlay || targetIsCached,
-                    savedDurationMs = savedDuration,
+                    replacePending = result.explicit,
+                    startPlaying = result.explicit || autoPlay || result.cached,
+                    savedDurationMs = result.durationMs,
                 )
                 // 详情已渲染，用户接下来最可能点的就是这一集：提前把地址取好。
                 // 地址复用窗口只有 60 秒且强刷会绕过它，因此不会拿到过期直链；
                 // 预取与真正的点集会合并成同一个请求。
-                if (!targetIsCached && target.episode.mediaUrl.isNullOrBlank()) {
+                if (!result.cached && target.episode.mediaUrl.isNullOrBlank()) {
                     prefetchEpisodes(loadedDetail, listOf(target.episode))
                 }
             } else if (mediaKey.isAnimeKey() && binding.playerView.player == null) {

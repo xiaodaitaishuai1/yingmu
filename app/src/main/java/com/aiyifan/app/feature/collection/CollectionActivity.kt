@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.aiyifan.app.R
 import com.aiyifan.app.core.data.AppGraph
+import com.aiyifan.app.core.data.readHistoryOrNull
 import com.aiyifan.app.core.data.anime.isAnimeKey
 import com.aiyifan.app.core.model.FavoriteTracking
 import com.aiyifan.app.core.model.FavoriteVideo
@@ -153,13 +154,16 @@ class CollectionActivity : AppCompatActivity() {
             for (changed in changes) {
                 val keys = changed?.filterTo(mutableSetOf(), repository::isFavorite)
                     ?: repository.getFavorites().mapTo(mutableSetOf()) { it.mediaKey }
-                if (changed == null) history.clear()
-                val latest = repository.latestHistory(keys)
+                val latest = readHistoryOrNull { repository.latestHistory(keys) } ?: continue
+                var dirty = changed == null && history.keys.retainAll(keys)
                 keys.forEach { key ->
                     val updated = latest[key]
-                    if (updated == null) history.remove(key) else history[key] = updated
+                    if (history[key] != updated) {
+                        if (updated == null) history.remove(key) else history[key] = updated
+                        dirty = true
+                    }
                 }
-                render()
+                if (dirty) render()
             }
         }
         render()
@@ -196,9 +200,12 @@ class CollectionActivity : AppCompatActivity() {
             if (force) binding.swipeRefresh.isRefreshing = true
             val favorites = repository.getFavorites().map { it.mediaKey }
             val keys = favorites.filter { !retryOnly || it in failedKeys }
-            failedKeys.retainAll(favorites.toSet())
+            var dirty = failedKeys.retainAll(favorites.toSet())
+            var lastRender = android.os.SystemClock.elapsedRealtime()
             try {
                 for (key in keys) {
+                    val before = repository.getFavoriteTracking(key)
+                    val failedBefore = key in failedKeys
                     try {
                         repository.checkFavoriteUpdates(key, force)
                         failedKeys.remove(key)
@@ -207,9 +214,18 @@ class CollectionActivity : AppCompatActivity() {
                     } catch (_: Exception) {
                         if (repository.isFavorite(key)) failedKeys.add(key)
                     }
-                    render()
+                    val after = repository.getFavoriteTracking(key)
+                    if (failedBefore != (key in failedKeys) || before?.hasUpdates != after?.hasUpdates ||
+                        before?.latestEpisodeTitle != after?.latestEpisodeTitle
+                    ) dirty = true
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (dirty && now - lastRender >= 250L) {
+                        render()
+                        lastRender = now
+                        dirty = false
+                    }
                 }
-                render()
+                if (dirty) render()
             } finally {
                 if (generation == checkGeneration) binding.swipeRefresh.isRefreshing = false
             }
@@ -239,17 +255,15 @@ class CollectionActivity : AppCompatActivity() {
     }
 
     private fun confirmRemoveSelected() {
-        val targets = selected.toList()
+        val targets = selected.toSet()
         if (targets.isEmpty()) return
         showDestructiveConfirmation(
             R.string.collection_remove_title,
             getString(R.string.collection_remove_confirmation, targets.size),
             R.string.collection_remove,
         ) {
-            targets.forEach { key ->
-                repository.removeFavorite(key)
-                failedKeys.remove(key)
-            }
+            repository.removeFavorites(targets)
+            failedKeys.removeAll(targets)
             selected.clear()
             editing = false
             render()

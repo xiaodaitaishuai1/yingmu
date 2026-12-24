@@ -31,6 +31,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.aiyifan.app.R
 import com.aiyifan.app.core.data.AppGraph
+import com.aiyifan.app.core.data.readHistoryOrNull
 import com.aiyifan.app.core.download.DownloadTask
 import com.aiyifan.app.databinding.FragmentDownloadLibraryBinding
 import com.aiyifan.app.feature.main.MainActivity
@@ -132,8 +133,18 @@ class DownloadLibraryFragment : Fragment(R.layout.fragment_download_library) {
                 } catch (_: Exception) {
                     showFailure()
                 }
-                combine(repository.tasks, repository.pendingCompletedRemovals) { tasks, _ -> tasks }
-                    .collect { tasks -> renderDownloads(tasks) }
+                var previous: List<DownloadTask>? = null
+                var previousRemovals: Set<String>? = null
+                combine(repository.tasks, repository.pendingCompletedRemovals) { tasks, pending -> tasks to pending }
+                    .collect { (tasks, pending) ->
+                        val old = previous
+                        // 只有下载进度变动时，已完成的影片及其观看记录无需重新查询、排序。
+                        val progressOnly = old != null && previousRemovals == pending && old.size == tasks.size &&
+                            tasks.indices.all { index -> old[index].download === tasks[index].download }
+                        if (progressOnly) renderQueue(tasks, pending) else renderDownloads(tasks)
+                        previous = tasks
+                        previousRemovals = pending
+                    }
             }
         }
     }
@@ -213,7 +224,6 @@ class DownloadLibraryFragment : Fragment(R.layout.fragment_download_library) {
         val binding = views ?: return
         val context = requireContext()
         val pending = repository.pendingCompletedRemovals.value
-        val queue = repository.tasks.value.orderedQueue().filterNot { it.id in pending }
         val ordered = sortedFilms()
         adapter.submitList(ordered.map {
             val key = it.detail.mediaKey
@@ -251,9 +261,15 @@ class DownloadLibraryFragment : Fragment(R.layout.fragment_download_library) {
         } else {
             getString(R.string.download_film_count, films.size)
         }
-        queueEntryController?.submit(queue.map(::toQueueEntryCandidate), editing)
         binding.films.isVisible = films.isNotEmpty()
         binding.emptyScroll.isVisible = films.isEmpty()
+        renderQueue(repository.tasks.value, pending)
+    }
+
+    private fun renderQueue(tasks: List<DownloadTask>, pending: Set<String>) {
+        val binding = views ?: return
+        val queue = tasks.orderedQueue().filterNot { it.id in pending }
+        queueEntryController?.submit(queue.map(::toQueueEntryCandidate), editing)
         binding.browseHome.isVisible = queue.isEmpty()
         binding.emptyMessage.setText(if (queue.isEmpty()) R.string.download_library_empty else R.string.download_library_pending)
     }
@@ -400,7 +416,7 @@ class DownloadLibraryFragment : Fragment(R.layout.fragment_download_library) {
     private fun playFilm(mediaKey: String) {
         val film = films.firstOrNull { it.detail.mediaKey == mediaKey } ?: return
         viewLifecycleOwner.lifecycleScope.launch {
-            val history = AppGraph.catalogRepository.latestHistory(setOf(mediaKey))[mediaKey]
+            val history = readHistoryOrNull { AppGraph.catalogRepository.latestHistory(setOf(mediaKey)) }?.get(mediaKey)
             val available = film.completed.filter { repository.playableDownload(it.id) != null }
             if (isResumed) film.copy(completed = available).playId(history?.episodeKey)?.let(::play)
         }

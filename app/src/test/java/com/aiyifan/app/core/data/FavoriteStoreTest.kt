@@ -9,6 +9,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FavoriteStoreTest {
+    @Test fun bulkRemovalOf500FavoritesPersistsOnceAndSurvivesReopening() {
+        val payload = org.json.JSONArray().apply {
+            repeat(500) { index ->
+                put(org.json.JSONObject().put("mediaKey", "m$index").put("title", "Title")
+                    .put("coverUrl", "").put("videoType", 1).put("createdAt", index))
+            }
+        }
+        val saves = mutableListOf<String>()
+        val store = InMemoryFavoriteStore(payload.toString()) { saves.add(it) }
+        val keys = store.favorites().mapTo(mutableSetOf()) { it.mediaKey }
+        assertEquals(500, keys.size)
+        store.removeAll(keys)
+        store.removeAll(keys)
+        assertTrue(InMemoryFavoriteStore(saves.single()).favorites().isEmpty())
+    }
+
     private fun detail(vararg keys: String) = VideoDetail("m", "Title", "", 1,
         episodes = keys.mapIndexed { index, key -> Episode(key, key, index, null) })
 

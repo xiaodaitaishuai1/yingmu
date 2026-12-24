@@ -128,7 +128,7 @@ class AnimeSourcesDeviceTest {
                     val keyword = checkNotNull(body).getString("keyword")
                     requests += BANGUMI_SOURCE_ID to keyword
                     when (keyword) {
-                        "换源测试" -> """{"data":[]}"""
+                        "换源测试", "继续搜索", "最新搜索" -> """{"data":[]}"""
                         "全部为空" -> """{"data":[]}"""
                         "失败后重试" -> throw IOException("fixture")
                         "较慢搜索" -> withContext(NonCancellable) {
@@ -146,9 +146,6 @@ class AnimeSourcesDeviceTest {
         }
         try {
             withSearchCatalog(transport, subscriptionJson) {
-                val bangumiName = context.getString(R.string.anime_source_bangumi)
-                val bangumiLabel = context.getString(R.string.anime_source_label, bangumiName)
-                val xifanLabel = context.getString(R.string.anime_source_label, xifanName)
                 ActivityScenario.launch<SearchActivity>(SearchActivity.animeIntent(context)).use { scenario ->
                     submitSearch(scenario, "换源测试")
                     runBlocking { withTimeout(6_000) { fallbackStarted.await() } }
@@ -157,38 +154,35 @@ class AnimeSourcesDeviceTest {
                         assertTrue(it.findViewById<View>(R.id.searchSkeleton).isShown)
                         assertTrue(!it.findViewById<View>(R.id.searchStatus).isShown)
                         assertEquals("换源测试", it.findViewById<EditText>(R.id.searchEdit).text.toString())
-                        assertEquals(xifanLabel, it.findViewById<TextView>(R.id.anime_search_source).text.toString())
+                        assertEquals(XIFAN_SOURCE_ID to "换源测试", requests.last())
                     }
-                    screenshot("anime-search-fallback-loading", xifanLabel)
+                    screenshot("anime-search-fallback-loading", "换源测试")
 
                     finishFallback.complete(Unit)
                     awaitText(fallbackTitle, 6_000)
                     scenario.recreate()
                     screenshot("anime-search-fallback-hit", fallbackTitle)
-                    awaitText(xifanLabel, 6_000)
 
                     submitSearch(scenario, "继续搜索")
                     awaitText(nextTitle, 6_000)
                     assertEquals(listOf(BANGUMI_SOURCE_ID to "换源测试", XIFAN_SOURCE_ID to "换源测试",
-                        XIFAN_SOURCE_ID to "继续搜索"), requests.toList())
+                        BANGUMI_SOURCE_ID to "继续搜索", XIFAN_SOURCE_ID to "继续搜索"), requests.toList())
 
                     submitSearch(scenario, "较慢搜索")
                     runBlocking { withTimeout(6_000) { staleStarted.await() } }
-                    screenshot("anime-search-fallback-reverse-loading", bangumiLabel)
+                    screenshot("anime-search-fallback-reverse-loading", "较慢搜索")
                     submitSearch(scenario, "最新搜索")
                     awaitText(latestTitle, 6_000)
                     finishStale.complete(Unit)
                     runBlocking { withTimeout(6_000) { staleTransportFinished.await() } }
                     screenshot("anime-search-fallback-latest", latestTitle)
-                    awaitText(xifanLabel, 6_000)
                     assertEquals(null, find(staleTitle))
 
                     submitSearch(scenario, "全部为空")
-                    val emptyMessage = context.getString(R.string.anime_search_empty)
+                    val emptyMessage = context.getString(R.string.search_empty_title, "全部为空")
                     awaitText(emptyMessage, 6_000)
                     scenario.recreate()
                     screenshot("anime-search-recreated-empty", emptyMessage)
-                    awaitText(xifanLabel, 6_000)
 
                     submitSearch(scenario, "失败后重试")
                     val retryLabel = context.getString(R.string.home_status_retry)
@@ -203,16 +197,8 @@ class AnimeSourcesDeviceTest {
                     awaitText(latestTitle, 6_000)
                     assertEquals(2, requests.count { it == XIFAN_SOURCE_ID to "失败后重试" })
 
-                    scenario.onActivity { activity ->
-                        activity.findViewById<EditText>(R.id.searchEdit).setText("手动选择")
-                        activity.findViewById<View>(R.id.anime_search_source).performClick()
-                    }
-                    val selectedChoice = getSearchSourceChoice(xifanName)
-                    assertTrue(awaitText(selectedChoice, 6_000).isChecked)
-                    screenshot("anime-search-source-sheet", context.getString(R.string.anime_playback_sources))
-                    click(getSearchSourceChoice(bangumiName))
+                    submitSearch(scenario, "手动选择")
                     awaitText(manualTitle, 6_000)
-                    awaitText(bangumiLabel, 6_000)
                     assertEquals(BANGUMI_SOURCE_ID to "手动选择", requests.last())
                 }
             }
@@ -223,7 +209,7 @@ class AnimeSourcesDeviceTest {
     }
 
     @Test
-    fun openSearchSourceSheetUpdatesWhenSubscriptionFirstLoads() {
+    fun searchFallsBackWhenSubscriptionFirstLoads() {
         assumeTrue(BuildConfig.ANIME_ENABLED)
         val releaseBangumi = CompletableDeferred<Unit>()
         val subscriptionStarted = CompletableDeferred<Unit>()
@@ -251,15 +237,11 @@ class AnimeSourcesDeviceTest {
             withSearchCatalog(transport, null) {
                 ActivityScenario.launch<SearchActivity>(SearchActivity.animeIntent(context)).use { scenario ->
                     submitSearch(scenario, "首次换源")
-                    scenario.onActivity { it.findViewById<View>(R.id.anime_search_source).performClick() }
-                    awaitText(getSearchSourceChoice(context.getString(R.string.anime_source_bangumi)), 6_000)
-                    val newChoice = getSearchSourceChoice("稀饭动漫 NEXT")
-                    assertEquals(null, find(newChoice))
+                    assertEquals(null, find("首次换源结果"))
                     releaseBangumi.complete(Unit)
                     runBlocking { withTimeout(6_000) { subscriptionStarted.await() } }
                     releaseSubscription.complete(Unit)
-                    assertTrue(awaitText(newChoice, 6_000).isChecked)
-                    screenshot("anime-search-source-sheet-first-load", newChoice)
+                    screenshot("anime-search-first-load", "首次换源结果")
                 }
             }
         } finally {
@@ -318,15 +300,7 @@ class AnimeSourcesDeviceTest {
         }
         StartupSession.mode = AppMode.ONLINE
         try {
-            val source = runBlocking {
-                val installed = AppGraph.animeSources.available()
-                if (installed.none { it.id == XIFAN_SOURCE_ID }) AppGraph.animeSources.update()
-                AppGraph.animeSources.available().single { it.id == XIFAN_SOURCE_ID }
-            }
             ActivityScenario.launch<SearchActivity>(SearchActivity.animeIntent(context)).use { scenario ->
-                scenario.onActivity { it.findViewById<View>(R.id.anime_search_source).performClick() }
-                click(getSearchSourceChoice(source.name))
-                awaitText(context.getString(R.string.anime_source_label, source.name), 6_000)
                 submitSearch(scenario, "钢之炼金术师")
                 verifySearchResult(scenario, 0, "2009", 64, "anime-search-2009")
                 verifySearchResult(scenario, 1, "2003", 51, "anime-search-2003")
@@ -344,7 +318,7 @@ class AnimeSourcesDeviceTest {
     private fun submitSearch(scenario: ActivityScenario<SearchActivity>, query: String) {
         scenario.onActivity { activity ->
             activity.findViewById<EditText>(R.id.searchEdit).setText(query)
-            activity.findViewById<View>(R.id.searchButton).performClick()
+            activity.findViewById<EditText>(R.id.searchEdit).onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH)
         }
     }
 
@@ -355,7 +329,6 @@ class AnimeSourcesDeviceTest {
         count: Int?,
         screenshotName: String,
     ) {
-        val countText = count?.let { context.getString(R.string.video_episode_total, it) }
         val deadline = SystemClock.elapsedRealtime() + 40_000
         var positioned = false
         while (SystemClock.elapsedRealtime() < deadline) {
@@ -368,21 +341,23 @@ class AnimeSourcesDeviceTest {
                     return@onActivity
                 }
                 val row = results.findViewHolderForAdapterPosition(position)?.itemView ?: return@onActivity
-                val total = row.findViewById<TextView>(R.id.search_episode_total)
-                if (!total.isShown || (countText != null && total.text.toString() != countText)) return@onActivity
-                if (year != null) assertEquals(year, row.findViewById<TextView>(R.id.primaryMeta).text.toString())
-                val previews = row.findViewById<ViewGroup>(R.id.episodePreviewContainer)
-                labels = (0 until previews.childCount).map { (previews.getChildAt(it) as TextView).text.toString() }
-                assertTrue(row.findViewById<View>(R.id.viewAllButton).isShown)
+                val grid = row.findViewById<ViewGroup>(R.id.episodeGrid)
+                if (!grid.isShown) return@onActivity
+                if (year != null) assertTrue(row.findViewById<TextView>(R.id.metaText).text.contains(year))
+                labels = (0 until grid.childCount).mapNotNull { column ->
+                    val tile = grid.getChildAt(column) as? ViewGroup ?: return@mapNotNull null
+                    (tile.getChildAt(0) as TextView).text.toString()
+                }
                 assertTrue(row.findViewById<View>(R.id.playButton).isShown)
             }
             labels?.let { actual ->
-                if (countText != null) {
-                    assertEquals((1..6).map(Int::toString), actual)
+                val ellipsis = context.getString(R.string.search_ep_ellipsis)
+                if (count != null) {
+                    assertEquals(listOf("1", "2", "3", "4", ellipsis, count.toString()), actual)
                 } else {
-                    assertTrue(actual.size in 1..6 && actual.all { it.toIntOrNull() != null })
+                    assertTrue(actual.size in 1..6 && actual.all { it == ellipsis || it.toIntOrNull() != null })
                 }
-                screenshot(screenshotName, "立即播放")
+                screenshot(screenshotName, context.getString(R.string.search_play_now))
                 return
             }
             SystemClock.sleep(200)
@@ -396,9 +371,9 @@ class AnimeSourcesDeviceTest {
         try {
             ActivityScenario.launch<SearchActivity>(SearchActivity.animeIntent(context)).use { scenario ->
                 scenario.onActivity { activity ->
-                    val source = activity.findViewById<TextView>(R.id.anime_search_source)
-                    assertEquals(context.getString(R.string.anime_source_label, "Bangumi"), source.text.toString())
-                    assertTrue(source.performClick())
+                    activity.showAnimeSources(
+                        kotlinx.coroutines.flow.MutableStateFlow(BANGUMI_SOURCE_ID), onUpdated = {}, onSelect = { _, _ -> },
+                    )
                 }
                 val update = context.getString(R.string.anime_source_update)
                 screenshot("anime-search-sources", update)
@@ -534,9 +509,6 @@ class AnimeSourcesDeviceTest {
         val node = awaitText(text, 6_000)
         assertTrue(node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
     }
-
-    private fun getSearchSourceChoice(name: String): String =
-        context.getString(R.string.anime_search_source_select_description, name)
 
     private fun screenshot(name: String, text: String, timeout: Long = 6_000) {
         awaitText(text, timeout)

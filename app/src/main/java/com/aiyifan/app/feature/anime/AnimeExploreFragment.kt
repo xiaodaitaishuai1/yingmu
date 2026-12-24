@@ -15,10 +15,11 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import com.aiyifan.app.R
 import com.aiyifan.app.core.data.AppGraph
+import com.aiyifan.app.core.data.readHistoryOrNull
 import com.aiyifan.app.core.data.anime.ANIME_GENRE_CATEGORIES
 import com.aiyifan.app.core.data.anime.AnimeExploreSubject
 import com.aiyifan.app.core.data.anime.AnimePage
-import com.aiyifan.app.core.data.anime.isAnimeKey
+import com.aiyifan.app.core.data.HistoryKind
 import com.aiyifan.app.core.ui.ContentStatusKind
 import com.aiyifan.app.core.ui.PressFeedbackTier
 import com.aiyifan.app.core.ui.applySystemBarsPadding
@@ -57,11 +58,9 @@ internal class AnimeExploreFragment : Fragment(R.layout.fragment_anime_explore) 
         images = resumedImageRequests()
         lateinit var sections: AnimeExploreHeaderAdapter
         suspend fun refreshAnimeHistory() {
-            val history = AppGraph.catalogRepository.getHistory()
-                .filter { it.mediaKey.isAnimeKey() }
-                .sortedByDescending { it.updatedAt }
-                .distinctBy { it.mediaKey }
-                .take(10)
+            val history = readHistoryOrNull {
+                AppGraph.catalogRepository.recentHistory(limit = 10, kind = HistoryKind.ANIME)
+            } ?: return
             sections.renderHistory(history)
         }
         sections = AnimeExploreHeaderAdapter(
@@ -186,7 +185,7 @@ internal class AnimeExploreFragment : Fragment(R.layout.fragment_anime_explore) 
                 launch {
                     refreshAnimeHistory()
                     val removeListener = AppGraph.catalogRepository.addHistoryListener {
-                        viewLifecycleOwner.lifecycleScope.launch { refreshAnimeHistory() }
+                        launch { refreshAnimeHistory() }
                     }
                     try {
                         awaitCancellation()

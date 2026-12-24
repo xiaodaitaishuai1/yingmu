@@ -24,6 +24,8 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import com.aiyifan.app.R
 import com.aiyifan.app.core.data.AppGraph
+import com.aiyifan.app.core.data.HistoryKind
+import com.aiyifan.app.core.data.recent
 import com.aiyifan.app.core.data.CatalogRepository
 import com.aiyifan.app.core.data.FakeCatalogRepository
 import com.aiyifan.app.core.data.HomeFeedSnapshot
@@ -484,6 +486,8 @@ class LoadingSkeletonDeviceTest {
         ActivityScenario.launch(SearchActivity::class.java).use { scenario ->
             scenario.onActivity {
                 assertTrue(it.shows(R.id.initialScroll))
+                // 影视频道只访问受控仓库，避免「全部」频道同时请求真实番剧源。
+                it.findViewById<ViewGroup>(R.id.scopeContainer).getChildAt(1).performClick()
                 it.findViewById<EditText>(R.id.searchEdit).setText("骨架测试")
             }
             scenario.await("suggestions without skeleton") {
@@ -492,21 +496,36 @@ class LoadingSkeletonDeviceTest {
             }
             scenario.onActivity {
                 assertFalse(it.shows(R.id.searchSkeleton))
-                it.findViewById<View>(R.id.searchButton).performClick()
+                it.findViewById<EditText>(R.id.searchEdit).onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH)
             }
             scenario.await("submitted search skeleton") { it.shows(R.id.searchSkeleton) }
             scenario.onActivity {
-                val column = it.findViewById<ViewGroup>(R.id.searchSkeletonText)
-                val maxWidths = listOf(R.dimen.dp_120, R.dimen.dp_72, R.dimen.dp_96, R.dimen.dp_120)
-                column.children.zip(maxWidths.asSequence()).forEach { (line, maxWidth) ->
-                    assertEquals(
-                        "Search placeholder must fit its text column",
-                        column.width.coerceAtMost(column.resources.getDimensionPixelSize(maxWidth)),
-                        line.width,
-                    )
-                }
+                val skeleton = it.findViewById<ViewGroup>(R.id.searchSkeleton)
+                assertTrue(skeleton.childCount > 0)
+                val card = skeleton.getChildAt(0) as ViewGroup
+                val top = card.getChildAt(0) as ViewGroup
+                val column = top.getChildAt(1) as ViewGroup
+                assertTrue(column.width > 0)
+                assertTrue(column.children.all { line -> line.width in 1..column.width })
             }
-            verifyMotion(scenario, R.id.searchSkeleton, "search")
+            // 新骨架移动渐变而不改变根视图透明度，直接验证海报区域的像素。
+            val pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+            fun samplePoster(activity: Activity): Int {
+                val skeleton = activity.findViewById<SkeletonLayout>(R.id.searchSkeleton)
+                val canvas = android.graphics.Canvas(pixel)
+                canvas.translate(-skeleton.width * 0.15f, -skeleton.width * 0.15f)
+                skeleton.draw(canvas)
+                return pixel.getPixel(0, 0)
+            }
+            val initialColor = read(scenario, ::samplePoster)
+            if (isMotionEnabled(context)) {
+                scenario.await("shimmer changes poster color") { samplePoster(it) != initialColor }
+            } else {
+                SystemClock.sleep(850)
+                assertEquals(initialColor, read(scenario, ::samplePoster))
+            }
+            pixel.recycle()
+            shot("search-loading")
             fixture.searchFirst.completeExceptionally(IOException("fixture"))
             scenario.await("search retry") { it.shows(R.id.searchStatus) && !it.shows(R.id.searchSkeleton) }
             shot("search-failure")
@@ -519,7 +538,7 @@ class LoadingSkeletonDeviceTest {
             shot("search-content")
             scenario.onActivity {
                 it.findViewById<EditText>(R.id.searchEdit).setText("另一个关键词")
-                it.findViewById<View>(R.id.searchButton).performClick()
+                it.findViewById<EditText>(R.id.searchEdit).onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH)
             }
             scenario.await("new query skeleton") { it.shows(R.id.searchSkeleton) }
             scenario.onActivity { it.findViewById<EditText>(R.id.searchEdit).setText("") }
@@ -896,6 +915,12 @@ class LoadingSkeletonDeviceTest {
         }
 
         override suspend fun getHistory() = history
+
+        override suspend fun recentHistory(
+            limit: Int,
+            kind: HistoryKind,
+            hiddenAt: Map<String, Long>,
+        ) = history.recent(limit, kind, hiddenAt)
 
         override suspend fun peekHomeFeedSnapshot() = homeSnapshot
 

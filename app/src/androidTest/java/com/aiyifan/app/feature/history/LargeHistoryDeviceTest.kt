@@ -11,6 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.aiyifan.app.R
 import com.aiyifan.app.core.data.AppGraph
+import com.aiyifan.app.core.data.HistoryKind
 import com.aiyifan.app.core.data.SqliteWatchHistoryStore
 import com.aiyifan.app.core.data.WatchHistoryCodec
 import com.aiyifan.app.core.data.remote.RemoteCatalogRepository
@@ -33,6 +34,23 @@ class LargeHistoryDeviceTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
+    @Test fun animeAndLocalHistoryUseTheSameFilterBeforeLimiting() {
+        val name = "qa-history-" + UUID.randomUUID()
+        try {
+            SqliteWatchHistoryStore(context, name).use { store ->
+                val keys = listOf("bangumi:1", "anime-source:site:42", "film", "anime-source:invalid")
+                keys.forEachIndexed { i, key ->
+                    store.save(WatchHistory(key, "ep", "Title", "", 1, 20, 100, i.toLong()))
+                }
+                assertEquals(2, store.historyCount(HistoryKind.NON_ANIME))
+                assertEquals(keys[1], store.recentHistory(1, HistoryKind.ANIME).single().mediaKey)
+                assertEquals(keys.takeLast(2).reversed(), store.recentHistory(5, HistoryKind.NON_ANIME).map { it.mediaKey })
+            }
+        } finally {
+            context.deleteDatabase("$name.db")
+        }
+    }
+
     @Test fun migrationAndOrderedWritesSurviveReopen() {
         val name = "qa-history-" + UUID.randomUUID()
         val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -52,6 +70,12 @@ class LargeHistoryDeviceTest {
                     val repository = RemoteCatalogRepository(historyStore = store, historyDispatcher = worker)
                     runBlocking {
                         assertEquals(1000, repository.latestHistory(keys).size)
+                        assertEquals(1000, repository.historyCount())
+                        val hidden = (990..999).associate { "m$it" to 10_000L }
+                        assertEquals((989 downTo 985).map { "m$it" },
+                            repository.recentHistory(5, hiddenAt = hidden).map { it.mediaKey })
+                        assertEquals("m999", repository.recentHistory(1, hiddenAt = mapOf("m999" to 9998L)).single().mediaKey)
+                        assertTrue(repository.recentHistory(0).isEmpty())
                         assertEquals(records.last(), repository.getEpisodeHistory("m999", "e9"))
                         assertFalse(prefs.contains("watch_history"))
                         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->

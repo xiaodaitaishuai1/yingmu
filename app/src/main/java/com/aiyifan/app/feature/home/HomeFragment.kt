@@ -326,10 +326,10 @@ class HomeFragment : Fragment() {
         continueJob?.cancel()
         continueJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val records = repository.getHistory()
-                val visible = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    continueStore.visible(records)
+                val hiddenAt = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    continueStore.hiddenAt()
                 }
+                val visible = repository.recentHistory(limit = 5, hiddenAt = hiddenAt)
                 if (isResumed) {
                     continueAdapter.submitRecords(visible)
                     if (currentFeedStatus != HomeStatus.CONTENT && currentFeedStatus != HomeStatus.LOADING) {

@@ -3,6 +3,7 @@ package com.aiyifan.app.core.data.remote
 import com.aiyifan.app.core.data.FavoriteStore
 import com.aiyifan.app.core.data.InMemoryFavoriteStore
 import com.aiyifan.app.core.data.CatalogRepository
+import com.aiyifan.app.core.data.HistoryKind
 import com.aiyifan.app.core.data.HomeFeedSnapshot
 import com.aiyifan.app.core.data.HomeFeedSnapshotStore
 import com.aiyifan.app.core.data.HomeVideoPage
@@ -47,7 +48,7 @@ internal class RemoteCatalogRepository(
     private val historyWrites = CoroutineScope(historyDispatcher + kotlinx.coroutines.SupervisorJob())
 
     private val cacheLock = Mutex()
-    private val detailLock = Mutex()
+    private val detailRequests = InFlightRequests<String, VideoDetail>()
     private val snapshotLock = Mutex()
     private val pageCache = CatalogPageCache(clock)
     private val searchCache = SearchResultCache(clock)
@@ -60,7 +61,7 @@ internal class RemoteCatalogRepository(
     @Volatile
     private var cachedCategories: List<Category>? = null
 
-    private val detailCache = java.util.concurrent.ConcurrentHashMap<String, VideoDetail>()
+    private val detailCache = VideoDetailCache(clock)
     private val historyListeners = java.util.concurrent.CopyOnWriteArraySet<(Set<String>?) -> Unit>()
 
     override suspend fun getShortDramaPage(page: Int, size: Int): HomeVideoPage =
@@ -111,9 +112,10 @@ internal class RemoteCatalogRepository(
         return ShortDramaPageParser.parse(response.body, page)
     }
 
-    override suspend fun refreshVideoDetail(mediaKey: String): VideoDetail = detailLock.withLock {
-        fetchVideoDetail(mediaKey, strictEpisodes = true).also { detailCache[mediaKey] = it }
-    }
+    override suspend fun refreshVideoDetail(mediaKey: String): VideoDetail =
+        detailRequests.run(mediaKey, reuseResult = false) {
+            fetchVideoDetail(mediaKey, strictEpisodes = true).also { detailCache.put(it) }
+        }
 
     private suspend fun fetchVideoDetail(mediaKey: String, strictEpisodes: Boolean = false): VideoDetail {
         val baseUrl = configResolver.resolveBaseUrl()
@@ -151,8 +153,9 @@ internal class RemoteCatalogRepository(
 
     override fun getFavoriteTracking(mediaKey: String) = favoriteStore.tracking(mediaKey)
     override fun removeFavorite(mediaKey: String) = favoriteStore.remove(mediaKey)
+    override fun removeFavorites(mediaKeys: Set<String>) = favoriteStore.removeAll(mediaKeys)
     override fun markFavoriteEpisodesKnown(detail: VideoDetail) {
-        if (detailCache[detail.mediaKey] === detail) favoriteStore.markKnown(detail)
+        if (detailCache.isCurrent(detail)) favoriteStore.markKnown(detail)
     }
     override fun addHistoryListener(listener: (Set<String>?) -> Unit): () -> Unit {
         historyListeners.add(listener)
@@ -275,10 +278,9 @@ internal class RemoteCatalogRepository(
     }
 
     override suspend fun getVideoDetail(mediaKey: String): VideoDetail {
-        detailCache[mediaKey]?.let { return it }
-        return detailLock.withLock {
-            detailCache[mediaKey]?.let { return@withLock it }
-            fetchVideoDetail(mediaKey).also { detailCache[mediaKey] = it }
+        detailCache.get(mediaKey)?.let { return it }
+        return detailRequests.run(mediaKey) {
+            detailCache.get(mediaKey) ?: fetchVideoDetail(mediaKey).also { detailCache.put(it) }
         }
     }
 
@@ -374,6 +376,12 @@ internal class RemoteCatalogRepository(
     }
 
     override suspend fun getHistory(): List<WatchHistory> = withContext(historyDispatcher) { historyStore.getHistory() }
+
+    override suspend fun historyCount(kind: HistoryKind): Int =
+        withContext(historyDispatcher) { historyStore.historyCount(kind) }
+
+    override suspend fun recentHistory(limit: Int, kind: HistoryKind, hiddenAt: Map<String, Long>): List<WatchHistory> =
+        withContext(historyDispatcher) { historyStore.recentHistory(limit, kind, hiddenAt) }
 
     override suspend fun episodeHistories(mediaKey: String): List<WatchHistory> =
         withContext(historyDispatcher) { historyStore.episodeHistories(mediaKey) }

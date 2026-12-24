@@ -17,7 +17,6 @@
     <string name="video_stream_loading">正在加载播放源</string>
     <string name="video_stream_load_failed">播放源加载失败</string>
     <string name="player_episode_title">%1$s · 第 %2$d 集</string>
-    <string name="video_episode_total">共 %1$d 集</string>
     <string name="player_rewind_ten_seconds">快退 10s</string>
     <string name="player_forward_ten_seconds">快进 10s</string>
     <string name="player_lock_screen">锁定屏幕</string>
@@ -155,6 +154,7 @@
     <string name="player_track_none">无</string>
     <string name="player_track_auto">自动</string>
     <string name="history_clear">清空</string>
+    <string name="history_load_failed">观看记录读取失败</string>
     <string name="history_empty">暂无观看记录</string>
     <string name="floating_player_restore">恢复悬浮播放器</string>
     <string name="floating_player_not_ready">视频尚未准备好，暂时无法开启悬浮窗</string>

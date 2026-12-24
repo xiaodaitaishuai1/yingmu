@@ -2,6 +2,7 @@ package com.aiyifan.app.core.data.anime
 
 import com.aiyifan.app.core.data.CatalogRepository
 import com.aiyifan.app.core.data.FavoriteStore
+import com.aiyifan.app.core.data.HistoryKind
 import com.aiyifan.app.core.download.DownloadFailure
 import com.aiyifan.app.core.download.DownloadPreparationException
 import com.aiyifan.app.core.model.Episode
@@ -63,6 +64,18 @@ internal class AnimeCatalogRepository(
     override fun getFavorites() = remote.getFavorites().filter { enabled || !it.mediaKey.isAnimeKey() }
 
     override suspend fun getHistory() = remote.getHistory().filter { enabled || !it.mediaKey.isAnimeKey() }
+
+    override suspend fun historyCount(kind: HistoryKind) = when {
+        enabled -> remote.historyCount(kind)
+        kind == HistoryKind.ANIME -> 0
+        else -> remote.historyCount(HistoryKind.NON_ANIME)
+    }
+
+    override suspend fun recentHistory(limit: Int, kind: HistoryKind, hiddenAt: Map<String, Long>) = when {
+        enabled -> remote.recentHistory(limit, kind, hiddenAt)
+        kind == HistoryKind.ANIME -> emptyList()
+        else -> remote.recentHistory(limit, HistoryKind.NON_ANIME, hiddenAt)
+    }
 
     override suspend fun episodeHistories(mediaKey: String) =
         if (!enabled && mediaKey.isAnimeKey()) emptyList() else remote.episodeHistories(mediaKey)

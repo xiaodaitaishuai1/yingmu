@@ -153,8 +153,8 @@ class HorizontalScrollDeviceTest {
                     (holder.itemView as TextView).text = "第 ${position + 1} 集"
                 }
             }
-            val search = inflate(R.layout.item_search_result)
-            scroll = search.findViewById(R.id.episodePreviewScroll)
+            val search = inflate(R.layout.activity_search)
+            scroll = search.findViewById(R.id.historyScroll)
             (scroll.parent as ViewGroup).removeView(scroll)
             val searchRow = scroll.getChildAt(0) as LinearLayout
             repeat(24) { index ->

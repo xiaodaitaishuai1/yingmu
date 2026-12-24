@@ -90,7 +90,15 @@
             android:orientation="horizontal" />
     </com.aiyifan.app.core.ui.FadingHorizontalScrollView>
 
+    <include
+        android:id="@+id/historyError"
+        layout="@layout/view_content_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
     <FrameLayout
+        android:id="@+id/historyContent"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">

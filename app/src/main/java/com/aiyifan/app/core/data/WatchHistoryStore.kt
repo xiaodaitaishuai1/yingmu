@@ -1,10 +1,39 @@
 package com.aiyifan.app.core.data
 
+import com.aiyifan.app.core.data.anime.isAnimeKey
 import com.aiyifan.app.core.model.WatchHistory
+
+enum class HistoryKind {
+    ALL, ANIME, NON_ANIME;
+
+    internal fun accepts(key: String) = when (this) {
+        ALL -> true
+        ANIME -> key.isAnimeKey()
+        NON_ANIME -> !key.isAnimeKey()
+    }
+}
+
+internal fun List<WatchHistory>.recent(
+    limit: Int,
+    kind: HistoryKind,
+    hiddenAt: Map<String, Long>,
+): List<WatchHistory> = asSequence()
+    .filter { kind.accepts(it.mediaKey) && it.updatedAt > (hiddenAt[it.mediaKey] ?: -1L) }
+    .take(limit)
+    .toList()
 
 interface WatchHistoryStore {
     fun save(history: WatchHistory)
     fun getHistory(): List<WatchHistory>
+    fun historyCount(kind: HistoryKind = HistoryKind.ALL): Int =
+        getHistory().count { kind.accepts(it.mediaKey) }
+
+    fun recentHistory(
+        limit: Int,
+        kind: HistoryKind = HistoryKind.ALL,
+        hiddenAt: Map<String, Long> = emptyMap(),
+    ): List<WatchHistory> = getHistory().recent(limit, kind, hiddenAt)
+
     fun latestHistory(mediaKeys: Set<String>): Map<String, WatchHistory> =
         getHistory().filter { it.mediaKey in mediaKeys }.associateBy { it.mediaKey }
 

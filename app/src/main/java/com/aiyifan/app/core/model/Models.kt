@@ -122,5 +122,5 @@ data class FavoriteTracking(
     val latestEpisodeTitle: String?,
     val checkedAt: Long,
 ) {
-    val hasUpdates: Boolean get() = (latestEpisodeKeys - knownEpisodeKeys).isNotEmpty()
+    val hasUpdates: Boolean get() = !knownEpisodeKeys.containsAll(latestEpisodeKeys)
 }

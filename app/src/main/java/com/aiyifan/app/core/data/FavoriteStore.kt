@@ -13,6 +13,7 @@ interface FavoriteStore {
     fun generation(mediaKey: String): String?
     fun toggle(detail: VideoDetail, now: Long): Boolean
     fun remove(mediaKey: String)
+    fun removeAll(mediaKeys: Set<String>) = mediaKeys.forEach(::remove)
     fun update(detail: VideoDetail, now: Long, generation: String)
     fun markKnown(detail: VideoDetail)
 }
@@ -88,6 +89,11 @@ class InMemoryFavoriteStore(
     }
 
     @Synchronized
+    override fun removeAll(mediaKeys: Set<String>) {
+        if (entries.keys.removeAll(mediaKeys)) save()
+    }
+
+    @Synchronized
     override fun update(detail: VideoDetail, now: Long, generation: String) {
         val entry = entries[detail.mediaKey] ?: return
         if (entry.generation != generation) return
@@ -107,8 +113,10 @@ class InMemoryFavoriteStore(
     override fun markKnown(detail: VideoDetail) {
         val entry = entries[detail.mediaKey] ?: return
         val snapshot = entry.tracking ?: return
+        val keys = detail.keys()
+        if (snapshot.knownEpisodeKeys.containsAll(keys)) return
         entries[detail.mediaKey] = entry.copy(
-            tracking = snapshot.copy(knownEpisodeKeys = snapshot.knownEpisodeKeys + detail.keys()),
+            tracking = snapshot.copy(knownEpisodeKeys = snapshot.knownEpisodeKeys + keys),
         )
         save()
     }

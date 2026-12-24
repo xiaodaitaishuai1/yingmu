@@ -3,8 +3,10 @@ package com.aiyifan.app.feature.history
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.aiyifan.app.BuildConfig
@@ -12,14 +14,17 @@ import com.aiyifan.app.R
 import com.aiyifan.app.core.data.AppGraph
 import com.aiyifan.app.core.data.ShortDramaDiscovery
 import com.aiyifan.app.core.data.anime.isAnimeKey
+import com.aiyifan.app.core.data.readHistoryOrNull
 import com.aiyifan.app.core.model.WatchHistory
 import com.aiyifan.app.core.startup.AppMode
 import com.aiyifan.app.core.startup.StartupSession
+import com.aiyifan.app.core.ui.ContentStatusKind
 import com.aiyifan.app.core.ui.PeekMenuAction
 import com.aiyifan.app.core.ui.PressFeedbackTier
 import com.aiyifan.app.core.ui.applySystemBarsPadding
 import com.aiyifan.app.core.ui.attachPressFeedback
 import com.aiyifan.app.core.ui.catalogChip
+import com.aiyifan.app.core.ui.renderContentStatus
 import com.aiyifan.app.core.ui.setupEdgeToEdge
 import com.aiyifan.app.core.ui.showDestructiveConfirmation
 import com.aiyifan.app.core.ui.showPeekContextMenu
@@ -36,6 +41,7 @@ class HistoryActivity : AppCompatActivity() {
     private var items = emptyList<WatchHistory>()
     private var allItems = emptyList<WatchHistory>()
     private var scope = Scope.ALL
+    private var readFailed = false
     private var historyJob: Job? = null
     private var removeListener: (() -> Unit)? = null
     private val repository get() = AppGraph.catalogRepository
@@ -126,7 +132,11 @@ class HistoryActivity : AppCompatActivity() {
     private fun loadHistory() {
         historyJob?.cancel()
         historyJob = lifecycleScope.launch {
-            allItems = repository.getHistory()
+            binding.historyError.retryButton.isEnabled = false
+            val records = readHistoryOrNull { repository.getHistory() }
+            readFailed = records == null
+            if (records != null) allItems = records
+            binding.historyError.retryButton.isEnabled = true
             applyScope()
             render()
         }
@@ -169,7 +179,20 @@ class HistoryActivity : AppCompatActivity() {
         binding.actionButton.isVisible = items.isNotEmpty()
         adapter.submitList(buildGroupedItems(items))
         val empty = items.isEmpty()
-        binding.emptyView.isVisible = empty
+        binding.historyContent.isVisible = !readFailed || !empty
+        if (readFailed) {
+            binding.historyError.root.updateLayoutParams<LinearLayout.LayoutParams> {
+                weight = if (empty) 1f else 0f
+            }
+        }
+        binding.historyError.renderContentStatus(
+            message = if (readFailed) R.string.history_load_failed else null,
+            kind = ContentStatusKind.ERROR,
+            compact = !empty,
+            detectOffline = false,
+            onAction = if (readFailed) ::loadHistory else null,
+        )
+        binding.emptyView.isVisible = empty && !readFailed
         binding.recycler.isVisible = !empty
         if (empty) {
             val filteredEmpty = allItems.isNotEmpty() && scope != Scope.ALL

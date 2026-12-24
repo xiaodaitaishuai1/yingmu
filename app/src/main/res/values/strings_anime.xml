@@ -15,10 +15,8 @@
     <string name="anime_rank_number">第 %1$d 名</string>
     <string name="anime_close_page">返回</string>
     <string name="anime_search_hint">搜索番剧</string>
-    <string name="anime_search_empty">没有找到相关番剧</string>
     <string name="anime_empty_episodes">暂无正片剧集</string>
     <string name="anime_source_picker">选择片源</string>
-    <string name="anime_source_label">片源 · %1$s</string>
     <string name="anime_source_bangumi">Bangumi</string>
     <string name="anime_search_source_select">选择</string>
     <string name="anime_search_source_selected">当前片源</string>

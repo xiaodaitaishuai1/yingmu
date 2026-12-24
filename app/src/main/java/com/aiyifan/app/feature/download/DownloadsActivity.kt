@@ -176,7 +176,6 @@ class DownloadsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 try {
-                    repository.awaitLoaded()
                     repository.recoverFromForeground()
                 } catch (error: CancellationException) { throw error }
                 catch (_: Exception) { showOperationFailure() }
@@ -193,7 +192,6 @@ class DownloadsActivity : AppCompatActivity() {
                 merge(taskChanges, storageTicker).conflate().collect { renderStorage() }
             }
         }
-        repository.refresh()
         render()
     }
 

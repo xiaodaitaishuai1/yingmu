@@ -103,6 +103,53 @@ class PlayerExperienceDeviceTest {
         }
     }
 
+    /** 仅显式指定参数时熄屏，常规设备回归不改变屏幕电源状态。 */
+    @Test(timeout = 240_000)
+    fun extendedPlaybackAndScreenOffListening() {
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("extendedPlayback") == "true")
+        withPlayback { scenario, controller ->
+            val player = mainValue { checkNotNull(controller.mediaSession).player }
+            val power = context.getSystemService(android.os.PowerManager::class.java)
+            val originalRepeat = mainValue { player.repeatMode }
+            val originalVolume = mainValue { player.volume }
+            try {
+                mainValue {
+                    player.repeatMode = androidx.media3.common.Player.REPEAT_MODE_ONE
+                    player.volume = 0f
+                    controller.togglePlayPause()
+                }
+                await { controller.isPlaying }
+                repeat(18) { sample ->
+                    if (sample == 15) {
+                        scenario.onActivity {
+                            it.findViewById<PlayerView>(R.id.playerView).showController()
+                            assertTrue(it.findViewById<View>(R.id.listenVideoButton).performClick())
+                        }
+                        await { controller.isListening && controller.isPlaying }
+                        shell("input keyevent KEYCODE_SLEEP")
+                    }
+                    val position = mainValue { controller.currentPositionMs }
+                    SystemClock.sleep(10_000)
+                    mainValue {
+                        assertTrue("Stopped at sample $sample", controller.isPlaying)
+                        assertTrue(controller.currentPositionMs != position)
+                        if (sample >= 15) {
+                            assertTrue(controller.isListening)
+                            assertFalse(power.isInteractive)
+                        }
+                        android.util.Log.i("MaintenanceQA", "sample=$sample pos=${controller.currentPositionMs} listening=${controller.isListening}")
+                    }
+                }
+            } finally {
+                shell("input keyevent KEYCODE_WAKEUP")
+                mainValue {
+                    player.repeatMode = originalRepeat
+                    player.volume = originalVolume
+                }
+            }
+        }
+    }
+
     @Test
     fun listenVideoContinuesWithAudioOnlyAndReturnsToVideo() = withPlayback { scenario, controller ->
         fun page() = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)

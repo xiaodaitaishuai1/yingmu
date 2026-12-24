@@ -68,6 +68,7 @@ interface CatalogRepository {
     fun getFavoriteTracking(mediaKey: String): com.aiyifan.app.core.model.FavoriteTracking? = null
     fun markFavoriteEpisodesKnown(detail: VideoDetail) = Unit
     fun removeFavorite(mediaKey: String) = Unit
+    fun removeFavorites(mediaKeys: Set<String>) = mediaKeys.forEach(::removeFavorite)
     fun removeHistory(mediaKeys: Set<String>) = Unit
     fun addHistoryListener(listener: (Set<String>?) -> Unit): () -> Unit = {}
 
@@ -86,6 +87,15 @@ interface CatalogRepository {
     fun saveHistory(detail: VideoDetail, episode: Episode, progressMs: Long, durationMs: Long)
 
     suspend fun getHistory(): List<WatchHistory>
+    suspend fun historyCount(kind: HistoryKind = HistoryKind.ALL): Int =
+        getHistory().count { kind.accepts(it.mediaKey) }
+
+    suspend fun recentHistory(
+        limit: Int,
+        kind: HistoryKind = HistoryKind.ALL,
+        hiddenAt: Map<String, Long> = emptyMap(),
+    ): List<WatchHistory> = getHistory().recent(limit, kind, hiddenAt)
+
 
     suspend fun latestHistory(mediaKeys: Set<String>): Map<String, WatchHistory> =
         getHistory().filter { it.mediaKey in mediaKeys }.associateBy { it.mediaKey }

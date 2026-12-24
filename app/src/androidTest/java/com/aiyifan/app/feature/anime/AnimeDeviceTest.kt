@@ -380,17 +380,17 @@ class AnimeDeviceTest {
                 val results = search.findViewById<RecyclerView>(R.id.resultRecycler)
                 instrumentation.runOnMainSync {
                     search.findViewById<EditText>(R.id.searchEdit).setText("灵笼")
-                    search.findViewById<View>(R.id.searchButton).performClick()
+                    search.findViewById<EditText>(R.id.searchEdit).onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH)
                 }
                 fun awaitCard(position: Int) = await("$screenshotName, card $position") {
                     onMain {
                         val row = results.findViewHolderForAdapterPosition(position)?.itemView
                             ?: return@onMain false
                         val posterLoaded = row.findViewById<ImageView>(R.id.poster).drawable != null
-                        val previews = row.findViewById<ViewGroup>(R.id.episodePreviewContainer)
-                        posterLoaded && row.findViewById<View>(R.id.search_episode_total).isShown &&
-                            previews.childCount in 1..6 && row.findViewById<View>(R.id.viewAllButton).isShown &&
-                            row.findViewById<TextView>(R.id.playButton).text.toString() == "立即播放"
+                        val grid = row.findViewById<ViewGroup>(R.id.episodeGrid)
+                        posterLoaded && row.findViewById<View>(R.id.posterPill).isShown &&
+                            grid.isShown && grid.childCount == 6 &&
+                            row.findViewById<TextView>(R.id.playButtonLabel).text.toString() == search.getString(R.string.search_play_now)
                     }
                 }
                 try {
@@ -426,7 +426,7 @@ class AnimeDeviceTest {
             ActivityScenario.launch<SearchActivity>(SearchActivity.animeIntent(context)).use { scenario ->
                 scenario.onActivity { activity ->
                     activity.findViewById<EditText>(R.id.searchEdit).setText("葬送的芙莉莲")
-                    activity.findViewById<View>(R.id.searchButton).performClick()
+                    activity.findViewById<EditText>(R.id.searchEdit).onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH)
                 }
                 await("Bangumi search results and cover") {
                     var found = false
@@ -441,8 +441,9 @@ class AnimeDeviceTest {
                 scenario.onActivity { activity ->
                     val results = activity.findViewById<RecyclerView>(R.id.resultRecycler)
                     val first = checkNotNull(results.findViewHolderForAdapterPosition(0))
-                    val playButton = first.itemView.findViewById<TextView>(R.id.playButton)
-                    assertEquals("立即播放", playButton.text.toString())
+                    val playButton = first.itemView.findViewById<View>(R.id.playButton)
+                    assertEquals(activity.getString(R.string.search_play_now),
+                        first.itemView.findViewById<TextView>(R.id.playButtonLabel).text.toString())
                     assertTrue(playButton.performClick())
                 }
                 val player = checkNotNull(instrumentation.waitForMonitorWithTimeout(monitor, 8_000L))

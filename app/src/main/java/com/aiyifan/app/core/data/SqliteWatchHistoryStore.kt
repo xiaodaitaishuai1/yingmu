@@ -7,6 +7,8 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.os.Looper
 import androidx.core.content.edit
 import androidx.core.database.sqlite.transaction
+import com.aiyifan.app.core.data.anime.ANIME_KEY_PREFIX
+import com.aiyifan.app.core.data.anime.AnimeSourceKey
 import com.aiyifan.app.core.model.WatchHistory
 
 internal class SqliteWatchHistoryStore(context: Context, name: String = "watch_history") : WatchHistoryStore, AutoCloseable {
@@ -92,12 +94,51 @@ internal class SqliteWatchHistoryStore(context: Context, name: String = "watch_h
         }
     }
 
-    override fun getHistory(): List<WatchHistory> = db.rawQuery("""
-        SELECT $COLUMNS FROM history h WHERE h.rowid=(
-            SELECT rowid FROM history WHERE mediaKey=h.mediaKey ORDER BY updatedAt DESC, rowid ASC LIMIT 1
-        ) ORDER BY updatedAt DESC, rowid ASC
-    """.trimIndent(), null).use { cursor ->
+    override fun historyCount(kind: HistoryKind): Int {
+        if (kind == HistoryKind.ALL) {
+            return db.compileStatement("SELECT COUNT(DISTINCT mediaKey) FROM history").use { it.simpleQueryForLong().toInt() }
+        }
+        // 禁用追番时仍以同一个解析器识别有效的来源键，只读取去重后的键。
+        return db.rawQuery("SELECT DISTINCT mediaKey FROM history", null).use { cursor ->
+            var count = 0
+            while (cursor.moveToNext()) if (kind.accepts(cursor.getString(0))) count++
+            count
+        }
+    }
+
+    override fun getHistory(): List<WatchHistory> = latestRows(HistoryKind.ALL).use { cursor ->
         buildList { while (cursor.moveToNext()) add(cursor.record()) }
+    }
+
+    override fun recentHistory(limit: Int, kind: HistoryKind, hiddenAt: Map<String, Long>): List<WatchHistory> {
+        require(limit >= 0)
+        return buildList {
+            var offset = 0
+            while (size < limit) {
+                // 先按影片选最新记录，再过滤隐藏时间。必要时补取，不能让旧集顶替被隐藏的影片。
+                val pageSize = if (offset == 0) limit else maxOf(limit, 32)
+                val before = offset
+                latestRows(kind, "LIMIT ? OFFSET ?", arrayOf(pageSize.toString(), offset.toString())).use { cursor ->
+                    while (size < limit && cursor.moveToNext()) {
+                        offset++
+                        val key = cursor.getString(0)
+                        if (kind.accepts(key) && cursor.getLong(7) > (hiddenAt[key] ?: -1L)) add(cursor.record())
+                    }
+                }
+                if (offset - before < pageSize) break
+            }
+        }
+    }
+
+    private fun latestRows(kind: HistoryKind, limit: String = "", args: Array<String>? = null): Cursor {
+        val filter = if (kind == HistoryKind.ANIME) {
+            "AND (mediaKey GLOB '${ANIME_KEY_PREFIX}*' OR mediaKey GLOB '${AnimeSourceKey.PREFIX}*')"
+        } else ""
+        return db.rawQuery("""
+            SELECT $COLUMNS FROM history h WHERE h.rowid=(
+                SELECT rowid FROM history WHERE mediaKey=h.mediaKey ORDER BY updatedAt DESC, rowid ASC LIMIT 1
+            ) $filter ORDER BY updatedAt DESC, rowid ASC $limit
+        """.trimIndent(), args)
     }
 
     override fun remove(mediaKeys: Set<String>) {

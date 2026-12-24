@@ -1,0 +1,10 @@
+# Hvigor 与打包产物
+.hvigor/
+oh_modules/
+build/
+/dist/
+
+# 本地签名
+*.p12
+*.p7b
+*.cer

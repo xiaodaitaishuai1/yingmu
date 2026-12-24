@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  全部集数弹窗里的一个格子。
+  集号和剧名分开，剧名最多两行。只有序号时单行居中。
+  同一行的高度由该行最高的格子决定（GridLayoutManager 默认等分），
+  所以两行标题不会把相邻行顶歪。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/dp_4"
+    android:background="@drawable/bg_episode_pick"
+    android:focusable="true"
+    android:gravity="center"
+    android:minHeight="@dimen/dp_54"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/dp_12"
+    android:paddingVertical="@dimen/dp_12">
+
+    <TextView android:id="@+id/pickNumber" android:drawablePadding="@dimen/dp_5" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:fontFeatureSettings="tnum"
+        android:maxLines="1" android:textColor="@color/text_primary" android:textSize="@dimen/sp_13" />
+
+    <TextView android:id="@+id/pickTitle" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_3"
+        android:ellipsize="end" android:gravity="center_horizontal" android:maxLines="2"
+        android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12"
+        android:visibility="gone" />
+</LinearLayout>

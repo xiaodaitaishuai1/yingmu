@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bannerCardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_marginVertical="@dimen/dp_6"
+    android:background="@drawable/bg_surface">
+
+    <ImageView
+        android:id="@+id/bannerPagePoster"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_surface"
+        android:contentDescription="@string/video_poster"
+        android:scaleType="centerCrop" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_home_banner_scrim"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/bannerPageTopRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/home_banner_scrim_pad_h"
+        android:paddingTop="@dimen/home_banner_scrim_pad_top">
+
+        <TextView
+            android:id="@+id/bannerPageBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/dp_8"
+            android:background="@drawable/bg_accent_pill"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:maxWidth="@dimen/dp_140"
+            android:paddingHorizontal="@dimen/dp_8"
+            android:paddingVertical="@dimen/dp_3"
+            android:textColor="@color/text_on_accent"
+            android:textSize="@dimen/sp_10"
+            android:textStyle="bold" />
+
+        <Space
+            android:layout_width="@dimen/dp_0"
+            android:layout_height="@dimen/dp_1"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/bannerPageScore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_banner_score_pill"
+            android:ellipsize="end"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/dp_8"
+            android:paddingVertical="@dimen/dp_3"
+            android:textColor="@color/banner_score_ink"
+            android:textSize="@dimen/sp_10"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/bannerPageHud"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/home_banner_scrim_pad_h"
+        android:paddingBottom="@dimen/home_banner_scrim_pad_bottom">
+
+        <TextView
+            android:id="@+id/bannerPageTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="@color/banner_title_shadow"
+            android:shadowDy="2"
+            android:shadowRadius="6"
+            android:textColor="@color/white"
+            android:textSize="@dimen/home_banner_title_size"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/bannerPageSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_2"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/banner_hud_sub"
+            android:textSize="@dimen/home_banner_subtitle_size"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/bannerPageDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_2"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/banner_hud_desc"
+            android:textSize="@dimen/sp_12"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_home_banner_card_stroke"
+        android:importantForAccessibility="no" />
+</FrameLayout>

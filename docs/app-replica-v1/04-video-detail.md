@@ -1,5 +1,7 @@
 # 视频详情与互动复刻文档
 
+> 本文记录 V1 复刻目标。现行 Android 播放详情的选集、加载状态和跳过设置见[播放详情设计基准](../design/player-detail.md)。
+
 ## 原 APK 依据
 
 - 播放 Activity：`VideoPlayVerticalActivity`。

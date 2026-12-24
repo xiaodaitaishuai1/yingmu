@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_checked="true">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/accent_soft" />
+                    <stroke
+                        android:width="@dimen/dp_1"
+                        android:color="@color/accent" />
+                    <corners android:radius="@dimen/radius_sm" />
+                </shape>
+            </item>
+            <item android:state_selected="true">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/accent_soft" />
+                    <stroke
+                        android:width="@dimen/dp_1"
+                        android:color="@color/accent" />
+                    <corners android:radius="@dimen/radius_sm" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/field_bg" />
+                    <stroke
+                        android:width="@dimen/dp_1"
+                        android:color="@color/outline" />
+                    <corners android:radius="@dimen/radius_sm" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

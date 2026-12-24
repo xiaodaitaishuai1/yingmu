@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 禁用态保持警示红（38% 透明度），与预览 .sp-dl-edit-btn.danger.disabled 一致 -->
+    <item android:state_enabled="false" android:color="#61EF4444" />
+    <item android:color="@color/destructive_text" />
+</selector>

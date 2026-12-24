@@ -10,11 +10,14 @@ data class TripDataHomeSection(
 )
 
 object TripDataHomeParser {
-    fun parse(payload: String): List<TripDataHomeSection> {
-        val sections = JSONObject(payload)
-            .optJSONObject("data")
-            ?.optJSONArray("list")
-            ?: JSONArray()
+    private fun sections(payload: String): JSONArray =
+        JSONObject(payload).optJSONObject("data")?.optJSONArray("list") ?: JSONArray()
+
+    fun parse(payload: String): List<TripDataHomeSection> = parse(sections(payload))
+
+    fun parseSection(payload: String, name: String): List<VideoSummary> = parseSection(sections(payload), name)
+
+    internal fun parse(sections: JSONArray): List<TripDataHomeSection> {
         return buildList {
             for (index in 0 until sections.length()) {
                 val section = sections.optJSONObject(index) ?: continue
@@ -27,21 +30,43 @@ object TripDataHomeParser {
         }
     }
 
-    fun parseSection(payload: String, name: String): List<VideoSummary> {
-        val sections = JSONObject(payload)
-            .optJSONObject("data")
-            ?.optJSONArray("list")
-            ?: JSONArray()
-        for (index in 0 until sections.length()) {
-            val section = sections.optJSONObject(index) ?: continue
-            if (section.optionalRemoteText("name") == name) {
-                return parseVideos(section.optJSONArray("list")).distinctBy(VideoSummary::mediaKey)
-            }
+    private fun JSONArray.sectionNamed(name: String): JSONObject? =
+        (0 until length()).firstNotNullOfOrNull { index ->
+            optJSONObject(index)?.takeIf { it.optionalRemoteText("name") == name }
         }
-        return emptyList()
+
+    internal fun parseSection(sections: JSONArray, name: String): List<VideoSummary> =
+        parseVideos(sections.sectionNamed(name)?.optJSONArray("list")).distinctBy(VideoSummary::mediaKey)
+
+    internal fun parseBanners(sections: JSONArray, videos: List<VideoSummary>): List<VideoSummary> {
+        val slides = sections.sectionNamed("幻灯片")?.optJSONArray("bannerList") ?: return emptyList()
+        val byKey = videos.associateBy(VideoSummary::mediaKey)
+        return buildList {
+            for (index in 0 until slides.length()) {
+                val slide = slides.optJSONObject(index) ?: continue
+                val cover = slide.optionalRemoteText("showURL") ?: continue
+                val key = slide.androidMediaKey() ?: continue
+                val video = byKey[key]
+                val title = slide.optionalRemoteText("title") ?: video?.title.orEmpty()
+                add(
+                    video?.copy(title = title, coverUrl = cover)
+                        ?: VideoSummary(mediaKey = key, title = title, coverUrl = cover, videoType = 0),
+                )
+            }
+        }.distinctBy(VideoSummary::mediaKey)
     }
 
-    private fun parseVideos(items: JSONArray?): List<VideoSummary> =
+    private fun JSONObject.androidMediaKey(): String? {
+        val params = optJSONArray("appParam") ?: return null
+        for (index in 0 until params.length()) {
+            val entry = params.optJSONObject(index) ?: continue
+            if (!entry.optString("device").equals("android", ignoreCase = true)) continue
+            entry.optJSONObject("param")?.optionalRemoteText("playVideoMediaKey")?.let { return it }
+        }
+        return null
+    }
+
+    internal fun parseVideos(items: JSONArray?): List<VideoSummary> =
         buildList {
             if (items == null) return@buildList
             for (index in 0 until items.length()) {
@@ -65,6 +90,7 @@ object TripDataHomeParser {
                         updateStatus = item.optionalRemoteText("updateStatus"),
                         duration = item.optionalRemoteText("duration"),
                         year = publishTime.takeIf { it.length >= 4 }?.substring(0, 4),
+                        releaseDate = publishTime.takeIf(String::isNotBlank),
                         area = item.optionalRemoteText("regional"),
                         actor = item.optionalRemoteText("actor"),
                         director = item.optionalRemoteText("director"),

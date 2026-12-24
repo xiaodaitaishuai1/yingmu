@@ -1,6 +1,7 @@
 package com.aiyifan.app.feature.video
 
 import android.content.Context
+import androidx.core.content.edit
 
 object FloatingPlayerRecovery {
     private const val PREFERENCES_NAME = "floating_player_recovery"
@@ -8,10 +9,10 @@ object FloatingPlayerRecovery {
     private const val KEY_POSITION_MS = "position_ms"
 
     fun record(context: Context, positionMs: Long) {
-        preferences(context).edit()
-            .putBoolean(KEY_PENDING, true)
-            .putLong(KEY_POSITION_MS, positionMs.coerceAtLeast(0L))
-            .apply()
+        preferences(context).edit {
+            putBoolean(KEY_PENDING, true)
+            putLong(KEY_POSITION_MS, positionMs.coerceAtLeast(0L))
+        }
     }
 
     fun consumePosition(context: Context): Long? {
@@ -19,7 +20,7 @@ object FloatingPlayerRecovery {
         if (!preferences.getBoolean(KEY_PENDING, false)) return null
 
         val positionMs = preferences.getLong(KEY_POSITION_MS, 0L)
-        preferences.edit().clear().apply()
+        preferences.edit { clear() }
         return positionMs
     }
 

@@ -1,0 +1,4 @@
+<com.aiyifan.app.core.ui.SkeletonLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:contentDescription="@string/tv_browse_loading"
+    android:paddingStart="12dp" android:paddingEnd="12dp" />

@@ -1,0 +1,9 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "影幕 HarmonyOS 客户端" },
+    { "name": "entry_desc", "value": "影幕主入口" },
+    { "name": "home", "value": "首页" },
+    { "name": "hot", "value": "热门" },
+    { "name": "mine", "value": "我的" }
+  ]
+}

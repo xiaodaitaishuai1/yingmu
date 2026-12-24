@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- 番剧双快捷入口卡（1.35 : 1 比例，对齐预览 c-anime-actions） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp_4"
+        android:layout_marginBottom="@dimen/dp_6"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/dp_5">
+
+        <LinearLayout
+            android:id="@+id/animeSchedule"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/dp_5"
+            android:layout_weight="1.35"
+            android:background="@drawable/bg_surface"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/dp_56"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/dp_12"
+            android:paddingVertical="@dimen/dp_10">
+
+            <ImageView
+                android:layout_width="@dimen/dp_32"
+                android:layout_height="@dimen/dp_32"
+                android:background="@drawable/bg_mine_icon"
+                android:importantForAccessibility="no"
+                android:padding="@dimen/dp_7"
+                android:src="@drawable/ic_live_tv"
+                app:tint="@color/accent_text" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dp_10"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/anime_airing_schedule"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/sp_13"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/dp_1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/anime_schedule_subtitle"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/sp_11" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/animeRanking"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dp_5"
+            android:layout_weight="1"
+            android:background="@drawable/bg_surface"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/dp_56"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/dp_12"
+            android:paddingVertical="@dimen/dp_10">
+
+            <ImageView
+                android:layout_width="@dimen/dp_32"
+                android:layout_height="@dimen/dp_32"
+                android:background="@drawable/bg_mine_icon"
+                android:importantForAccessibility="no"
+                android:padding="@dimen/dp_7"
+                android:src="@drawable/ic_trending_up"
+                app:tint="@color/accent_text" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dp_8"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/anime_ranking_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/sp_13"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/dp_1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/anime_ranking_subtitle"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/sp_11" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/AnimeExploreSectionTitle"
+        android:text="@string/anime_trending" />
+
+    <com.aiyifan.app.core.ui.FadingHorizontalRecyclerView
+        android:id="@+id/animeTrendingList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:nestedScrollingEnabled="false"
+        android:paddingHorizontal="@dimen/dp_5" />
+
+    <include
+        android:id="@+id/animeTrendingStatus"
+        layout="@layout/view_content_status" />
+
+    <com.aiyifan.app.core.ui.SkeletonLayout
+        android:id="@+id/animeTrendingSkeleton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:contentDescription="@string/anime_loading_trending"
+        android:importantForAccessibility="yes"
+        android:orientation="horizontal"
+        android:visibility="gone" />
+
+    <TextView
+        style="@style/AnimeExploreSectionTitle"
+        android:text="@string/continue_watching" />
+
+    <com.aiyifan.app.core.ui.FadingHorizontalRecyclerView
+        android:id="@+id/animeContinueList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:nestedScrollingEnabled="false"
+        android:paddingStart="@dimen/dp_5"
+        android:paddingEnd="@dimen/dp_5" />
+
+    <TextView
+        android:id="@+id/animeHistoryEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/dp_44"
+        android:paddingStart="@dimen/dp_5"
+        android:paddingEnd="@dimen/dp_5"
+        android:text="@string/history_empty"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/sp_13" />
+
+    <TextView
+        style="@style/AnimeExploreSectionTitle"
+        android:text="@string/anime_recommended" />
+</LinearLayout>

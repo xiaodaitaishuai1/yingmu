@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  跳过时间输入框：预览 .manual input —— 1dp outline 描边、9dp 圆角、page 底。
+  不能用系统默认 EditText 的下划线样式，那和项目其余控件的描边语言不一致。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/page_bg" />
+    <stroke android:width="@dimen/dp_1" android:color="@color/outline" />
+    <corners android:radius="@dimen/series_skip_field_radius" />
+</shape>

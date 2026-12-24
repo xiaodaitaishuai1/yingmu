@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  下载选集的一个格子：只放序号。
+  状态差异靠形状而不只靠颜色：
+    未选   → 空心描边
+    已选   → 强调色填充 + 勾
+    已下载 → 勾形角标 + 降透明度，且不可点选
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/episode_cell_height"
+    android:layout_margin="4dp"
+    android:checkable="true"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@color/chip_bg"
+    app:cardCornerRadius="@dimen/dp_10"
+    app:cardElevation="0dp"
+    app:checkedIcon="@drawable/ic_download_selected"
+    app:checkedIconTint="@color/accent"
+    app:checkedIconMargin="4dp"
+    app:checkedIconSize="14dp"
+    app:strokeColor="@color/outline"
+    app:strokeWidth="@dimen/dp_1">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/dp_4">
+
+        <TextView
+            android:id="@+id/episodeTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/sp_14" />
+
+        <!-- 下载库与缺集提示共用，出现时与序号整体垂直居中堆叠。 -->
+        <TextView
+            android:id="@+id/episodeState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/sp_10"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/episodeDownloaded"
+        android:layout_width="@dimen/dp_12"
+        android:layout_height="@dimen/dp_12"
+        android:layout_gravity="top|end"
+        android:layout_margin="@dimen/dp_4"
+        android:contentDescription="@string/download_library_downloaded"
+        android:src="@drawable/ic_episode_downloaded"
+        android:visibility="gone" />
+</com.google.android.material.card.MaterialCardView>

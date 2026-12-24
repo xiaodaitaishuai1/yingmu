@@ -7,11 +7,11 @@ import org.junit.Test
 class ChipAppearanceResolverTest {
 
     @Test
-    fun `selected chip uses accent background and white text`() {
+    fun `selected chip uses accent background and dark ink text`() {
         assertEquals(
             ChipAppearance(
                 backgroundRes = R.drawable.bg_chip_selected,
-                textColorRes = R.color.white,
+                textColorRes = R.color.download_primary_ink,
             ),
             ChipAppearanceResolver.forSelection(isSelected = true),
         )

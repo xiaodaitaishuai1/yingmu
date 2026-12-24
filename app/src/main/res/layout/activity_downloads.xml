@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_56"
+        android:background="@color/page_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/dp_8"
+        android:paddingEnd="@dimen/page_content_inset">
+
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="@dimen/dp_48"
+            android:layout_height="@dimen/dp_48"
+            android:background="@drawable/bg_circle_surface_btn"
+            android:contentDescription="@string/hardcoded_text_001"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_back"
+            app:tint="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/queueTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dp_6"
+            android:layout_marginEnd="@dimen/dp_8"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/download_queue_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/sp_17"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/editButton"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minWidth="56dp"
+            android:paddingHorizontal="@dimen/dp_14"
+            android:text="@string/download_edit"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/sp_12"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <com.aiyifan.app.core.ui.FadingNestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="@dimen/dp_16"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 柔和橙色状态摘要条 -->
+            <LinearLayout
+                android:id="@+id/queueSummaryBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_content_inset"
+                android:layout_marginTop="@dimen/dp_4"
+                android:background="@drawable/bg_accent_soft_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/dp_14"
+                android:paddingVertical="@dimen/card_pad">
+
+                <TextView
+                    android:id="@+id/queueBannerStatus"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/accent_text"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/queueBannerMeta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/dp_8"
+                    android:textColor="@color/accent_text"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- 快捷操作胶囊行 -->
+            <LinearLayout
+                android:id="@+id/batchActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/page_content_inset"
+                android:paddingTop="@dimen/dp_10"
+                android:paddingBottom="@dimen/dp_2">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/startAllButton"
+                    style="@style/Widget.Aiyifan.QueueButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="0dp"
+                    android:text="@string/download_start_all"
+                    android:textColor="@color/download_primary_label"
+                    android:textSize="@dimen/sp_12"
+                    app:backgroundTint="@color/download_button_background"
+                    app:icon="@drawable/ic_play"
+                    app:iconPadding="5dp"
+                    app:iconSize="13dp"
+                    app:iconTint="@color/download_primary_label"
+                    app:strokeWidth="0dp" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/parallelButton"
+                    style="@style/Widget.Aiyifan.QueueButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="0dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/sp_12"
+                    app:backgroundTint="@color/surface"
+                    app:icon="@drawable/ic_layers"
+                    app:iconPadding="5dp"
+                    app:iconSize="13dp"
+                    app:iconTint="@color/text_primary"
+                    app:strokeColor="@color/outline"
+                    app:strokeWidth="1dp" />
+            </LinearLayout>
+
+            <!-- 当前队列分组头 -->
+            <LinearLayout
+                android:id="@+id/activeSectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/page_content_inset"
+                android:paddingTop="@dimen/dp_12"
+                android:paddingBottom="@dimen/dp_8">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/download_queue_section_current"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/sp_15"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/activeHint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/sp_12" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:paddingHorizontal="@dimen/page_content_inset" />
+
+            <TextView
+                android:id="@+id/emptyView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingHorizontal="32dp"
+                android:paddingVertical="40dp"
+                android:text="@string/download_empty_active"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/sp_14" />
+
+            <!-- 近期已完成 -->
+            <LinearLayout
+                android:id="@+id/recentCompletedSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp_8"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/page_content_inset"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingBottom="@dimen/dp_10">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/download_queue_section_recent"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/sp_15"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/viewLibraryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/dp_4">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/download_queue_view_library"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="@dimen/sp_12" />
+
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginStart="@dimen/dp_2"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_secondary" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/recentCompletedContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.aiyifan.app.core.ui.FadingNestedScrollView>
+
+    <include
+        android:id="@+id/editActions"
+        layout="@layout/download_edit_actions" />
+
+    <TextView
+        android:id="@+id/storage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/page_content_inset"
+        android:paddingVertical="@dimen/dp_10"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/sp_12" />
+</LinearLayout>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page"
+    android:orientation="vertical">
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/dramaAppBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_page"
+            app:elevation="0dp">
+
+            <LinearLayout
+                style="@style/Widget.Aiyifan.PageTopBar.Catalog"
+                app:layout_scrollFlags="scroll|enterAlways|snap">
+
+                <TextView
+                    style="@style/Widget.Aiyifan.PageTitle"
+                    android:text="@string/tab_short_drama" />
+
+                <include
+                    android:id="@+id/dramaCatalogActions"
+                    layout="@layout/catalog_toolbar_actions" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dp_48"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingEnd="@dimen/dp_8"
+                app:layout_scrollFlags="scroll|enterAlways|snap">
+
+                <com.aiyifan.app.core.ui.FadingHorizontalScrollView
+                    android:id="@+id/dramaCategoryScroll"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:overScrollMode="never"
+                    android:scrollbars="none">
+
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:paddingStart="@dimen/page_content_inset"
+                        android:paddingEnd="@dimen/dp_8">
+
+                        <LinearLayout
+                            android:id="@+id/dramaCategoryContainer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal" />
+
+                        <include
+                            android:id="@+id/dramaCategorySkeleton"
+                            layout="@layout/view_category_skeleton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent" />
+                    </FrameLayout>
+                </com.aiyifan.app.core.ui.FadingHorizontalScrollView>
+
+                <ImageButton
+                    android:id="@+id/dramaNavigation"
+                    style="@style/Widget.Aiyifan.CatalogIcon"
+                    android:contentDescription="@string/catalog_short_drama"
+                    android:src="@drawable/ic_grid" />
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/dramaRefresh"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <com.aiyifan.app.core.ui.PosterGridView
+                    android:id="@+id/dramaRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingStart="@dimen/dp_11"
+                    android:paddingTop="@dimen/dp_4"
+                    android:paddingEnd="@dimen/dp_11"
+                    android:paddingBottom="@dimen/floating_dock_clearance" />
+
+                <com.aiyifan.app.core.ui.SkeletonLayout
+                    android:id="@+id/dramaSkeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:accessibilityLiveRegion="polite"
+                    android:contentDescription="@string/short_drama_loading"
+                    android:importantForAccessibility="yes"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.aiyifan.app.core.ui.PosterGridView
+                        android:id="@+id/dramaSkeletonGrid"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:importantForAccessibility="noHideDescendants"
+                        android:paddingStart="@dimen/dp_11"
+                        android:paddingTop="@dimen/dp_4"
+                        android:paddingEnd="@dimen/dp_11"
+                        android:paddingBottom="@dimen/floating_dock_clearance" />
+                </com.aiyifan.app.core.ui.SkeletonLayout>
+            </FrameLayout>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <FrameLayout
+            android:id="@+id/dramaStatusContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/dramaNotice"
+                layout="@layout/view_content_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <LinearLayout
+        android:id="@+id/dramaFooter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:minHeight="@dimen/dp_48"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/dramaStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:minHeight="@dimen/dp_48"
+            android:paddingHorizontal="@dimen/dp_16"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/sp_14" />
+
+        <include
+            android:id="@+id/dramaFooterError"
+            layout="@layout/view_content_status" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/chip_bg" />
-    <corners android:radius="@dimen/dp_16" />
-    <padding
-        android:left="@dimen/dp_12"
-        android:top="@dimen/dp_7"
-        android:right="@dimen/dp_12"
-        android:bottom="@dimen/dp_7" />
-</shape>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface" />
+            <stroke android:width="1dp" android:color="@color/outline" />
+            <corners android:radius="@dimen/radius_pill" />
+        </shape>
+    </item>
+</ripple>

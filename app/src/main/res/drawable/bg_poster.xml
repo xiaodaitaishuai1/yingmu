@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
     <solid android:color="@color/poster_placeholder" />
-    <corners android:radius="@dimen/dp_8" />
+    <stroke
+        android:width="@dimen/dp_1"
+        android:color="@color/outline" />
+    <corners android:radius="@dimen/radius_md" />
 </shape>

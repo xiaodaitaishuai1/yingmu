@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_page" android:orientation="vertical">
 
-    <TextView android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:background="@color/surface" android:gravity="center_vertical" android:paddingStart="@dimen/dp_16" android:text="@string/hardcoded_text_036" android:textColor="@color/text_primary" android:textSize="@dimen/sp_20" android:textStyle="bold" />
+    <TextView android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:background="@color/page_bg" android:gravity="center_vertical" android:paddingEnd="0dp" android:paddingStart="@dimen/dp_16" android:text="@string/hardcoded_text_036" android:textColor="@color/text_primary" android:textSize="@dimen/sp_20" android:textStyle="bold" />
 
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/hotRecycler" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="@dimen/dp_12" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.aiyifan.app.core.ui.FadingVerticalRecyclerView android:id="@+id/hotRecycler" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingStart="@dimen/dp_16" android:paddingTop="@dimen/dp_12" android:paddingEnd="@dimen/dp_16" android:paddingBottom="@dimen/dp_16" />
+        <com.aiyifan.app.core.ui.SkeletonLayout android:id="@+id/hotSkeleton"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:orientation="vertical" android:paddingHorizontal="@dimen/dp_16" android:paddingTop="@dimen/dp_12"
+            android:contentDescription="@string/home_status_loading" android:accessibilityLiveRegion="polite"
+            android:importantForAccessibility="yes">
+            <include layout="@layout/item_video_card_skeleton" />
+            <include layout="@layout/item_video_card_skeleton" />
+            <include layout="@layout/item_video_card_skeleton" />
+        </com.aiyifan.app.core.ui.SkeletonLayout>
+        <include android:id="@+id/hotNotice" layout="@layout/view_content_status"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" />
+    </FrameLayout>
 </LinearLayout>

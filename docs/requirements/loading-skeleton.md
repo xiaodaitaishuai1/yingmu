@@ -1,0 +1,22 @@
+# Android 加载骨架
+
+当前覆盖播放详情、短剧、首页、搜索结果、追番、热门和分类导航。通用规则见[内容加载与状态反馈](../design/patterns/loading-skeleton.md)，验证步骤和结果见[验收记录](../validation/loading-skeleton.md)。
+
+| 编号 | 用户原文或原意 | 当前状态 | 代码位置 | 验收证据 |
+| --- | --- | --- | --- | --- |
+| #1 | 以视频播放详情为基准，统一 Android 骨架的样式、动效和启停行为，并写入项目规则 | 已验收 | `core/ui/SkeletonLayout.kt`、`view_video_detail_skeleton.xml` | `artifacts/loading-skeleton/verified/phone/light-on/player-detail-loading.png`、`artifacts/loading-skeleton/verified/tablet/dark-off/player-detail-loading-static.png` |
+| #2 | 短剧首次加载、切换到未就绪的分类和无内容时重试，使用与正文网格对齐并填满首屏的骨架 | 已验收 | `ShortDramaFragment.render`、`PosterGridView.onMeasure` | `artifacts/loading-skeleton/viewport-fix/emulator-5554-native-dark/short-drama-loading.png`、`artifacts/loading-skeleton/viewport-fix/emulator-5556-native-light/short-drama-loading.png`、`artifacts/loading-skeleton/viewport-fix/emulator-5556-230-light/short-drama-loading-static.png` |
+| #3 | 短剧已有内容时，下拉刷新保留原列表，分页在列表底部反馈 | 已验收 | `ShortDramaFragment.render` | `artifacts/loading-skeleton/verified/phone/light-on/short-drama-refresh.png`、`artifacts/loading-skeleton/verified/phone/light-on/short-drama-pagination.png` |
+| #4 | 短剧顶部分类等待加载时整条分类栏显示同款骨架，返回可用分类后显示「全部」和对应分类。已加载的短剧内容继续可用。失败和空结果见 #14。 | 已验收 | `ShortDramaFragment.loadCategories`、`fragment_short_drama.xml` | `artifacts/loading-skeleton/category-strip-verified/overview.png`、`artifacts/loading-skeleton/category-strip-verified/tablet/dark-off/short-drama-category-strip-loading-static.png` |
+| #5 | 首页首次加载显示分类栏、横幅和海报网格骨架。切换分类时保留标签及继续观看，已有内容的下拉刷新和分页保留原列表 | 已验收 | `HomeFragment`、`HomeStatusAdapter`、`HomeBannerAdapter` | `artifacts/loading-skeleton/home-search/phone/light-on/home-loading.png`、`artifacts/loading-skeleton/home-search/tablet/dark-on/home-category-switch.png` |
+| #6 | 提交搜索后在结果区显示同款骨架，输入联想和历史仍按原流程展示 | 已验收 | `SearchActivity.renderSearchState`、`activity_search.xml` | `artifacts/loading-skeleton/home-search/phone/light-on/search-loading.png`、`artifacts/loading-skeleton/home-search/tablet/dark-off/search-loading-static.png` |
+| #7 | 短剧内容区显示骨架期间，下拉手势不取消或重启当前请求 | 已验收 | `ShortDramaFragment.render` | `artifacts/loading-skeleton/review-fixes/tablet/dark-on/short-drama-after-pull-during-load.png`、`artifacts/loading-skeleton/review-fixes/phone/light-off/short-drama-refresh.png` |
+| #8 | 窄屏搜索骨架的文字占位适应文本列宽度，保留圆角 | 已验收 | `item_search_result_skeleton.xml` | `artifacts/loading-skeleton/review-fixes/phone/narrow-light-off/search-loading-static.png` |
+| #9 | 追番页热门番剧和推荐在首载及无内容时重试显示骨架，分别随请求结束切换 | 已验收 | `AnimeExploreFragment`、`AnimeExploreHeaderAdapter` | `artifacts/tab-performance/phone/anime-light-1.png`、`artifacts/tab-performance/tablet/anime-dark-0.png` |
+| #10 | 首页首载和切换分类显示正文骨架期间，连续下拉不取消或重启当前请求。请求结束后恢复下拉刷新 | 已验收 | `HomeFragment.renderFeedStatus` | `artifacts/loading-skeleton/home-refresh-regression/overview.png` |
+| #11 | 首页、短剧、追番及类似的浏览列表复用加载、失败和空态规则。首次加载按内容显示骨架，失败提供独立的重试按钮，空态说明当前内容，保留已就绪的内容和其他区块。 | 已验收 | `ContentStatus`、首页、短剧、追番、热门、搜索和分类导航 | `artifacts/content-states/`，见[复验记录](../validation/loading-skeleton.md) |
+| #12 | 首页标签或导航细分类未就绪、返回空列表或失败时隐藏导航按钮。首页拿到可用导航数据后显示按钮，点击进入导航页直接展示同一份缓存，首页正文请求独立完成。 | 已验收 | `HomeFragment`、`NavigationActivity`、`ChannelNavigationRepository` | `artifacts/content-states/phone-light/home-navigation-hidden.png`、`artifacts/content-states/phone-light/home-navigation-cached.png` |
+| #13 | 修复状态与导航缓存的 5 项评审问题。短剧分类返回空列表时，已就绪的首页仍能打开导航。热门空态刷新发起新请求，连点只触发一次，取消时不显示失败态。导航无缓存及重试显示双栏骨架，设计规范与实际进程恢复路径一致。 | 已验收 | `ChannelNavigationRepository`、`HotFragment`、`NavigationActivity` | `artifacts/content-states-review/`，见[评审复验](../validation/loading-skeleton.md) |
+| #14 | 首页暂无可用分类且分类加载结束后，隐藏分类和导航整行。「继续观看」紧接搜索区域。短剧分类失败、无分类，或「全部」首屏内容加载失败时收起标签栏，恢复后显示可用标签。 | 已验收 | `HomeFragment`、`ShortDramaFragment` | `artifacts/content-status-polish/phone-light/home-category-failure.png`、`artifacts/content-status-polish/phone-light/short-drama-failure.png`、`artifacts/content-status-polish/phone-light/short-drama-category-strip-loaded.png` |
+| #15 | 重新设计共享失败、断网和空态。用可辨识的图标和标题传达状态，提供带图标的重试或刷新按钮，适配浅色、深色、手机和平板。 | 已验收 | `ContentStatus.kt`、`view_content_status.xml` | `artifacts/content-status-polish/phone-dark/short-drama-failure.png`、`artifacts/content-status-polish/tablet-dark/hot-empty.png`，见[验收记录](../validation/loading-skeleton.md) |
+| #16 | 修复分类恢复与断网反馈的四项评审问题。首页与短剧在旧分类请求失败或返回空结果后补做已触发的刷新。短剧显式刷新可重新获取缓存中缺失的分类。共享状态区分断网和服务失败，保留配置错误提示。 | 已验收 | `HomeFragment`、`ShortDramaFragment`、`ChannelNavigationRepository`、`ContentStatus` | `artifacts/content-recovery-review/overview.png`，见[验收记录](../validation/loading-skeleton.md) |

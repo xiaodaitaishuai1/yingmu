@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="38dp"
+        android:layout_height="@dimen/dp_4"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/dp_10"
+        android:background="@drawable/bg_sheet_handle"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/series_skip_title"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/closeButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/player_panel_close"
+            app:srcCompat="@drawable/ic_close"
+            app:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_1"
+        android:layout_marginBottom="@dimen/dp_8"
+        android:background="@color/outline"
+        android:importantForAccessibility="no" />
+
+    <com.aiyifan.app.core.ui.FadingNestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:id="@+id/markCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_series_skip_position"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/series_skip_playback_position"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/playbackTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/skipTimeline"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layoutDirection="ltr">
+
+                    <LinearLayout
+                        android:id="@+id/skipTrack"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/series_skip_track_height"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="7dp"
+                        android:layout_marginEnd="7dp"
+                        android:background="@drawable/bg_series_skip_track"
+                        android:importantForAccessibility="noHideDescendants">
+
+                        <View
+                            android:id="@+id/trackIntro"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/accent" />
+
+                        <View
+                            android:id="@+id/trackMain"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent" />
+
+                        <View
+                            android:id="@+id/trackOutro"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/accent" />
+                    </LinearLayout>
+
+                    <androidx.media3.ui.DefaultTimeBar
+                        android:id="@+id/playbackTimeBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:bar_height="@dimen/series_skip_track_height"
+                        app:buffered_color="@android:color/transparent"
+                        app:played_color="@android:color/transparent"
+                        app:scrubber_color="@color/text_primary"
+                        app:scrubber_disabled_size="10dp"
+                        app:scrubber_dragged_size="14dp"
+                        app:scrubber_enabled_size="10dp"
+                        app:unplayed_color="@android:color/transparent" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp">
+
+                    <TextView
+                        android:id="@+id/trackIntroLabel"
+                        style="@style/SeriesSkipRangeLabel"
+                        android:accessibilityLiveRegion="polite" />
+
+                    <TextView
+                        android:id="@+id/trackOutroLabel"
+                        style="@style/SeriesSkipRangeLabel"
+                        android:layout_marginStart="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:gravity="end" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:baselineAligned="false">
+
+                    <LinearLayout
+                        android:id="@+id/markIntroButton"
+                        style="@style/SeriesSkipMarkButton">
+
+                        <TextView
+                            android:id="@+id/markIntroTitle"
+                            style="@style/SeriesSkipMarkTitle"
+                            android:text="@string/series_skip_mark_intro" />
+
+                        <TextView
+                            android:id="@+id/markIntroDuration"
+                            style="@style/SeriesSkipMarkDuration" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/markOutroButton"
+                        style="@style/SeriesSkipMarkButton"
+                        android:layout_marginStart="8dp">
+
+                        <TextView
+                            android:id="@+id/markOutroTitle"
+                            style="@style/SeriesSkipMarkTitle"
+                            android:text="@string/series_skip_mark_outro" />
+
+                        <TextView
+                            android:id="@+id/markOutroDuration"
+                            style="@style/SeriesSkipMarkDuration" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/applyHint"
+                style="@style/SeriesSkipNote"
+                android:layout_marginTop="8dp"
+                android:text="@string/series_skip_apply_hint" />
+
+            <LinearLayout
+                android:id="@+id/manualToggle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/series_skip_manual"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp">
+
+                <ImageView
+                    android:id="@+id/manualChevron"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:importantForAccessibility="no"
+                    android:text="@string/series_skip_manual"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/manualFields"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SeriesSkipNote"
+                    android:text="@string/series_skip_manual_hint" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="@string/series_skip_intro_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/introMinutes"
+                        style="@style/SeriesSkipTimeField"
+                        android:importantForAutofill="no"
+                        android:maxLength="3" />
+
+                    <TextView
+                        android:id="@+id/introMinutesLabel"
+                        android:contentDescription="@string/series_skip_intro_minutes"
+                        android:labelFor="@id/introMinutes"
+                        style="@style/SeriesSkipTimeUnit"
+                        android:text="@string/series_skip_field_minutes_unit" />
+
+                    <EditText
+                        android:id="@+id/introSeconds"
+                        style="@style/SeriesSkipTimeField"
+                        android:importantForAutofill="no"
+                        android:maxLength="2" />
+
+                    <TextView
+                        android:id="@+id/introSecondsLabel"
+                        android:contentDescription="@string/series_skip_intro_seconds"
+                        android:labelFor="@id/introSeconds"
+                        style="@style/SeriesSkipTimeUnit"
+                        android:text="@string/series_skip_field_seconds_unit" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="@string/series_skip_outro_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/outroMinutes"
+                        style="@style/SeriesSkipTimeField"
+                        android:importantForAutofill="no"
+                        android:maxLength="3" />
+
+                    <TextView
+                        android:id="@+id/outroMinutesLabel"
+                        android:contentDescription="@string/series_skip_outro_minutes"
+                        android:labelFor="@id/outroMinutes"
+                        style="@style/SeriesSkipTimeUnit"
+                        android:text="@string/series_skip_field_minutes_unit" />
+
+                    <EditText
+                        android:id="@+id/outroSeconds"
+                        style="@style/SeriesSkipTimeField"
+                        android:importantForAutofill="no"
+                        android:maxLength="2" />
+
+                    <TextView
+                        android:id="@+id/outroSecondsLabel"
+                        android:contentDescription="@string/series_skip_outro_seconds"
+                        android:labelFor="@id/outroSeconds"
+                        style="@style/SeriesSkipTimeUnit"
+                        android:text="@string/series_skip_field_seconds_unit" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/rangeWarning"
+                style="@style/SeriesSkipNote"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/series_skip_range_warning"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.aiyifan.app.core.ui.FadingNestedScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/outline"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/resetButton"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/series_skip_reset"
+            android:textColor="@color/text_secondary" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/saveButton"
+            style="@style/Widget.Aiyifan.BrandActionButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:minWidth="88dp"
+            android:minHeight="48dp"
+            android:text="@string/series_skip_save"
+            android:textColor="@color/download_primary_label"
+            app:backgroundTint="@color/accent" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <!-- 保留 ID 以兼容旧调用方，视觉上由底部悬浮独立搜索圆钮承载 -->
+    <ImageButton
+        android:id="@+id/catalogSearch"
+        style="@style/Widget.Aiyifan.CatalogIcon"
+        android:contentDescription="@string/catalog_search"
+        android:src="@drawable/ic_anime_search"
+        android:visibility="gone" />
+
+    <!-- 轻量「历史」胶囊按钮（48dp 触控热区，内部胶囊视觉） -->
+    <FrameLayout
+        android:id="@+id/catalogHistory"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/dp_48"
+        android:clickable="true"
+        android:contentDescription="@string/catalog_history"
+        android:focusable="true"
+        android:minWidth="@dimen/dp_48">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/dp_32"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_top_pill_btn"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/dp_12">
+
+            <ImageView
+                android:layout_width="@dimen/dp_14"
+                android:layout_height="@dimen/dp_14"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_catalog_history"
+                app:tint="@color/text_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dp_5"
+                android:text="@string/catalog_history_short"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/sp_12"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

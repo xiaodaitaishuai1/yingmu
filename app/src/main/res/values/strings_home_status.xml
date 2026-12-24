@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_status_offline">暂无网络，请检查网络连接</string>
+    <string name="home_status_loading">正在加载…</string>
+    <string name="home_status_empty">暂无内容</string>
+    <string name="content_load_failed">加载失败</string>
+    <string name="content_append_failed">加载更多失败</string>
+    <string name="content_refresh_failed">刷新失败</string>
+    <string name="content_refresh_action">刷新</string>
+    <string name="search_results_failed">搜索失败</string>
+    <string name="search_results_empty">没有找到相关视频</string>
+    <string name="hot_results_empty">暂无热门影片</string>
+    <string name="home_refresh_failed">刷新失败，请重试</string>
+    <string name="home_status_retry">重试</string>
+</resources>

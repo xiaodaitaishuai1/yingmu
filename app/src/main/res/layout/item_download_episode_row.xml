@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  下载弹窗的单列条目：番剧有真实剧集标题时使用。
+  与网格单元的区别是标题独占一行，状态靠复选框和「已下载」标签区分。
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/episode_row_min_height"
+    android:layout_marginBottom="@dimen/dp_6"
+    android:checkable="true"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@color/chip_bg"
+    app:cardCornerRadius="@dimen/dp_10"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/outline"
+    app:strokeWidth="@dimen/dp_1">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/episode_row_min_height"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/dp_12"
+        android:paddingVertical="@dimen/dp_8">
+
+        <FrameLayout
+            android:id="@+id/stateBox"
+            android:layout_width="@dimen/dp_20"
+            android:layout_height="@dimen/dp_20"
+            android:layout_gravity="center_vertical"
+            android:layout_marginEnd="@dimen/dp_10">
+
+            <View
+                android:id="@+id/checkBox"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_download_checkbox" />
+
+            <ImageView
+                android:id="@+id/checkMark"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="@dimen/dp_3"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_download_check_mark"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/downloadedMark"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="@dimen/dp_2"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_episode_downloaded"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/episodeNumber"
+            android:layout_width="@dimen/episode_row_number_width"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/sp_12"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/episodeTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/sp_14" />
+
+        <TextView
+            android:id="@+id/downloadedTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/dp_8"
+            android:background="@drawable/bg_download_downloaded_tag"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingHorizontal="@dimen/dp_6"
+            android:paddingVertical="@dimen/dp_2"
+            android:text="@string/download_library_downloaded"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/sp_10"
+            android:visibility="gone" />
+
+        <!-- 网格形态不使用状态行，保留节点供共享绑定签名使用。 -->
+        <TextView
+            android:id="@+id/episodeState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/dp_8"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/sp_11"
+            android:visibility="gone" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

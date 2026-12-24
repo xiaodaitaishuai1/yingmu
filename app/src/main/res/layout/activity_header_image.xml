@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/header_image_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/header_image_pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:saveEnabled="false" />
+
+    <TextView
+        android:id="@+id/header_image_error"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/mine_image_unavailable"
+        android:textColor="@android:color/white"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/header_image_controls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:orientation="horizontal"
+        android:paddingTop="@dimen/dp_10"
+        android:paddingEnd="@dimen/dp_12"
+        android:paddingStart="@dimen/dp_12"
+        android:paddingBottom="@dimen/dp_8">
+
+        <ImageButton
+            android:id="@+id/header_image_download"
+            android:layout_width="@dimen/dp_48"
+            android:layout_height="@dimen/dp_48"
+            android:background="@drawable/bg_viewer_icon_btn"
+            android:contentDescription="@string/mine_save_image"
+            android:enabled="false"
+            android:padding="@dimen/dp_14"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_download"
+            android:tag="header_image_download"
+            app:tint="#FFFFFFFF" />
+
+        <ImageButton
+            android:id="@+id/header_image_close"
+            android:layout_width="@dimen/dp_48"
+            android:layout_height="@dimen/dp_48"
+            android:layout_marginStart="@dimen/dp_4"
+            android:background="@drawable/bg_viewer_icon_btn"
+            android:contentDescription="@string/mine_close_image"
+            android:padding="@dimen/dp_14"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_close"
+            app:tint="#FFFFFFFF" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/header_image_prev"
+        android:layout_width="@dimen/dp_48"
+        android:layout_height="@dimen/dp_48"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="@dimen/dp_10"
+        android:background="@drawable/bg_viewer_nav_btn"
+        android:contentDescription="@string/mine_prev_image"
+        android:padding="@dimen/dp_14"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_back"
+        app:tint="#EBFFFFFF" />
+
+    <ImageButton
+        android:id="@+id/header_image_next"
+        android:layout_width="@dimen/dp_48"
+        android:layout_height="@dimen/dp_48"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="@dimen/dp_10"
+        android:background="@drawable/bg_viewer_nav_btn"
+        android:contentDescription="@string/mine_next_image"
+        android:padding="@dimen/dp_14"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="#EBFFFFFF" />
+</FrameLayout>

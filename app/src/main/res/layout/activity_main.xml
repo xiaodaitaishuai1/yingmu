@@ -1,32 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page"
-    android:orientation="vertical">
+    android:background="@drawable/bg_page">
 
     <FrameLayout
         android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_0"
-        android:background="@color/surface"
-        android:layout_weight="1" />
+        android:layout_height="match_parent" />
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/bottomTabs"
+    <!-- 底部悬浮药丸导航舱 + 右侧独立搜索圆钮（亮/暗色独立材质隔离） -->
+    <LinearLayout
+        android:id="@+id/floatingDockWrap"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_56"
-        android:background="@color/surface"
-        app:tabGravity="fill"
-        app:tabIndicatorColor="@color/accent"
-        app:tabIndicatorHeight="@dimen/dp_2"
-        app:tabMode="fixed"
-        app:tabSelectedTextColor="@color/accent"
-        app:tabTextColor="@color/text_secondary">
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/floating_dock_margin"
+        android:paddingEnd="@dimen/floating_dock_margin"
+        android:paddingBottom="@dimen/floating_dock_margin">
 
-        <com.google.android.material.tabs.TabItem android:text="@string/tab_home" />
-        <com.google.android.material.tabs.TabItem android:text="@string/tab_hot" />
-        <com.google.android.material.tabs.TabItem android:text="@string/tab_mine" />
-    </com.google.android.material.tabs.TabLayout>
-</LinearLayout>
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/bottomTabs"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/floating_dock_height"
+            android:layout_weight="1"
+            android:background="@drawable/bg_floating_dock"
+            android:clipToPadding="true"
+            android:elevation="10dp"
+            android:padding="@dimen/dp_0"
+            app:tabGravity="fill"
+            app:tabIndicatorHeight="0dp"
+            app:tabMaxWidth="0dp"
+            app:tabMinWidth="0dp"
+            app:tabMode="fixed"
+            app:tabPaddingBottom="0dp"
+            app:tabPaddingEnd="0dp"
+            app:tabPaddingStart="0dp"
+            app:tabPaddingTop="0dp"
+            app:tabRippleColor="@android:color/transparent"
+            app:tabSelectedTextColor="@color/dock_active_ink"
+            app:tabTextColor="@color/dock_ink" />
+
+        <ImageButton
+            android:id="@+id/floatingSearchButton"
+            android:layout_width="@dimen/dp_52"
+            android:layout_height="@dimen/dp_52"
+            android:layout_marginStart="@dimen/gap_md"
+            android:background="@drawable/bg_fab_search"
+            android:contentDescription="@string/catalog_search"
+            android:elevation="10dp"
+            android:padding="@dimen/dp_14"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_anime_search"
+            app:tint="@color/fab_ink" />
+    </LinearLayout>
+</FrameLayout>

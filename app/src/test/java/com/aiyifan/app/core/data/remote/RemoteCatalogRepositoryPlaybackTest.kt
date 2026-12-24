@@ -1,14 +1,28 @@
 package com.aiyifan.app.core.data.remote
 
-import com.aiyifan.app.core.data.FakeCatalogRepository
 import com.aiyifan.app.core.model.Episode
 import com.aiyifan.app.core.model.VideoDetail
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RemoteCatalogRepositoryPlaybackTest {
+
+    @Test
+    fun `playback source identifiers do not replace the catalog episode identity`() = runBlocking {
+        val source = episode()
+        val result = repository(PlaybackFetcher(
+            """{"data":{"list":[{"episodeKey":"stream-key","episodeId":999,"resolution":"720P","mediaUrl":"https://example.com/stream.m3u8"}]}}""",
+        )).resolvePlayback(detail(), source, forceRefresh = true)
+
+        assertEquals(source.episodeKey, result.episodeKey)
+        assertEquals(source.uniqueId, result.uniqueId)
+        assertEquals("https://example.com/stream.m3u8", result.mediaUrl)
+    }
 
     @Test
     fun `forced resolution requests and returns matching playback source`() = runBlocking {
@@ -44,6 +58,54 @@ class RemoteCatalogRepositoryPlaybackTest {
     }
 
     @Test
+    fun `forced refresh replaces the requested quality even when the response switches quality`() = runBlocking {
+        val requested = episode(resolution = "1080P")
+        val fetcher = PlaybackFetcher(playbackResponse("1080P", "old"))
+        val repository = repository(fetcher)
+        assertEquals("https://example.com/old.m3u8", repository.resolvePlayback(detail(), requested).mediaUrl)
+
+        fetcher.playbackBody = playbackResponse("720P", "refreshed")
+        val refreshed = repository.resolvePlayback(detail(), requested, forceRefresh = true)
+        assertEquals("720P", refreshed.resolution)
+        assertEquals("https://example.com/refreshed.m3u8", refreshed.mediaUrl)
+
+        fetcher.responseCode = 500
+        assertEquals(refreshed, repository.resolvePlayback(detail(), requested))
+        assertNull(repository.resolvePlayback(detail(), requested, forceRefresh = true).mediaUrl)
+        assertNull(repository.resolvePlayback(detail(), requested).mediaUrl)
+    }
+
+    @Test
+    fun `forced refresh makes a fresh request after an older lookup finishes`() = runBlocking {
+        val firstResponse = CompletableDeferred<HttpResponse>()
+        var requests = 0
+        val repository = repository(object : HttpFetcher {
+            override suspend fun get(url: String): HttpResponse {
+                if (url == CONFIG_URL) return HttpResponse(200, """{"api":"$BASE_URL"}""")
+                return when (++requests) {
+                    1 -> firstResponse.await()
+                    2 -> HttpResponse(200, playbackResponse("720P", "fresh"))
+                    else -> error("Expected only the initial lookup and forced refresh")
+                }
+            }
+        })
+        val requested = episode(resolution = "1080P")
+        val initial = async(start = CoroutineStart.UNDISPATCHED) {
+            repository.resolvePlayback(detail(), requested)
+        }
+        val refreshed = async(start = CoroutineStart.UNDISPATCHED) {
+            repository.resolvePlayback(detail(), requested, forceRefresh = true)
+        }
+        assertEquals(1, requests)
+        firstResponse.complete(HttpResponse(200, playbackResponse("1080P", "old")))
+
+        assertEquals("https://example.com/old.m3u8", initial.await().mediaUrl)
+        assertEquals("https://example.com/fresh.m3u8", refreshed.await().mediaUrl)
+        assertEquals(refreshed.await(), repository.resolvePlayback(detail(), requested))
+        assertEquals(2, requests)
+    }
+
+    @Test
     fun `playback response ignores intro and outro values that overflow milliseconds`() = runBlocking {
         val result = repository(
             PlaybackFetcher(
@@ -56,7 +118,6 @@ class RemoteCatalogRepositoryPlaybackTest {
     }
 
     private fun repository(fetcher: HttpFetcher) = RemoteCatalogRepository(
-        fallback = FakeCatalogRepository(),
         configResolver = RemoteConfigResolver(fetcher),
         fetcher = fetcher,
     )
@@ -80,8 +141,8 @@ class RemoteCatalogRepositoryPlaybackTest {
     )
 
     private class PlaybackFetcher(
-        private val playbackBody: String,
-        private val responseCode: Int = 200,
+        var playbackBody: String,
+        var responseCode: Int = 200,
     ) : HttpFetcher {
         var requestedResolution: String? = null
             private set
@@ -99,5 +160,8 @@ class RemoteCatalogRepositoryPlaybackTest {
     private companion object {
         const val CONFIG_URL = "https://dataexbbff.github.io/rawApp.json"
         const val BASE_URL = "https://catalog.example"
+
+        fun playbackResponse(resolution: String, stream: String): String =
+            """{"data":{"list":[{"resolution":"$resolution","mediaUrl":"https://example.com/$stream.m3u8"}]}}"""
     }
 }

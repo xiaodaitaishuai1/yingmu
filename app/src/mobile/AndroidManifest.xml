@@ -1,44 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <application>
-        <activity
-            android:name=".feature.auth.LoginActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+        <activity android:name=".feature.mine.ConnectTvActivity" android:exported="false" />
+        <activity android:name=".feature.download.DownloadsActivity" android:exported="false" />
+        <activity android:name=".feature.download.DownloadCollectionActivity" android:exported="false" />
+        <service android:name=".feature.download.VideoDownloadService" android:exported="false" android:foregroundServiceType="dataSync">
+            <intent-filter>
+                <action android:name="androidx.media3.exoplayer.downloadService.action.RESTART" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <service android:name=".core.download.WifiDownloadJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name="androidx.media3.exoplayer.scheduler.PlatformScheduler$PlatformSchedulerService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
         <activity
             android:name=".feature.collection.CollectionActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+            android:exported="false" />
         <activity
             android:name=".feature.history.HistoryActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+            android:exported="false" />
         <activity
-            android:name=".feature.proxy.ProxySettingsActivity"
+            android:name=".feature.hot.HotActivity"
+            android:exported="false" />
+        <activity android:name=".feature.navigation.NavigationResultsActivity" android:exported="false" />
+        <activity
+            android:name=".feature.navigation.NavigationActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:theme="@style/Theme.Aiyifan.Page" />
+        <activity android:name=".feature.anime.AnimeBrowseActivity" android:exported="false" />
         <activity
             android:name=".feature.search.SearchActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+            android:exported="false" />
         <activity
             android:name=".feature.video.VideoPlayerActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize"
+            android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="false"
             android:supportsPictureInPicture="true" />
         <service
             android:name=".feature.video.FloatingPlayerService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <activity android:name=".feature.video.ListenVideoActivity" android:exported="false" android:theme="@style/Theme.Aiyifan.Page" />
+        <service
+            android:name=".feature.video.ListenVideoService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <activity
+            android:name=".feature.mine.HeaderImageActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Aiyifan.HeaderImage" />
         <activity
             android:name=".feature.main.MainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.startup.StartupActivity"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:theme="@style/Theme.Aiyifan.Page">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

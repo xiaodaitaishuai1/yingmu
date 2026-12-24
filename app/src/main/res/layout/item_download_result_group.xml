@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 下载结果的分组标题：小号字重标签，用于把「已加入队列」与「未添加」分开。 -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/dp_16"
+    android:layout_marginBottom="@dimen/dp_4"
+    android:letterSpacing="0.08"
+    android:textColor="@color/text_secondary"
+    android:textSize="@dimen/sp_11" />

@@ -3,24 +3,55 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/dp_4"
+    android:layout_marginHorizontal="@dimen/dp_5"
+    android:layout_marginTop="@dimen/dp_4"
+    android:layout_marginBottom="@dimen/dp_10"
+    android:focusable="true"
     android:orientation="vertical">
 
     <com.aiyifan.app.core.ui.AspectRatioFrameLayout
         android:id="@+id/cardFrame"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:ratioHeight="9"
-        app:ratioWidth="16">
+        app:ratioHeight="3"
+        app:ratioWidth="2">
 
         <ImageView
             android:id="@+id/cardPoster"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@drawable/bg_poster"
-            android:clipToOutline="true"
-            android:contentDescription="@string/video_poster"
+            android:importantForAccessibility="no"
             android:scaleType="centerCrop" />
+
+        <TextView
+            android:id="@+id/cardScoreBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="@dimen/dp_6"
+            android:background="@drawable/bg_poster_badge_pill"
+            android:paddingHorizontal="@dimen/dp_6"
+            android:paddingVertical="@dimen/dp_2"
+            android:textColor="@color/poster_score_ink"
+            android:textSize="@dimen/sp_10"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/cardStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="@dimen/dp_6"
+            android:background="@drawable/bg_poster_badge_pill"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/dp_6"
+            android:paddingVertical="@dimen/dp_2"
+            android:textColor="@color/white"
+            android:textSize="@dimen/sp_10"
+            android:visibility="gone" />
     </com.aiyifan.app.core.ui.AspectRatioFrameLayout>
 
     <TextView
@@ -31,15 +62,16 @@
         android:ellipsize="end"
         android:maxLines="2"
         android:textColor="@color/text_primary"
-        android:textSize="@dimen/sp_14"
+        android:textSize="@dimen/sp_13"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/cardMeta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp_2"
         android:ellipsize="end"
         android:maxLines="1"
         android:textColor="@color/text_secondary"
-        android:textSize="@dimen/sp_12" />
+        android:textSize="@dimen/sp_11" />
 </LinearLayout>

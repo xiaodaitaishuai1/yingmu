@@ -23,13 +23,20 @@ class PlayerGesturePolicyTest {
     }
 
     @Test
-    fun `stationary touch becomes seek eligible only after two seconds`() {
-        assertFalse(PlayerGesturePolicy.isSeekLongPress(1_999L, 2f, 8))
-        assertTrue(PlayerGesturePolicy.isSeekLongPress(2_000L, 2f, 8))
+    fun `temporary speed starts only at the sides of a measured video`() {
+        assertTrue(PlayerGesturePolicy.isBoostEdge(20f, 200))
+        assertTrue(PlayerGesturePolicy.isBoostEdge(180f, 200))
+        assertFalse(PlayerGesturePolicy.isBoostEdge(100f, 200))
+        assertFalse(PlayerGesturePolicy.isBoostEdge(0f, 0))
     }
 
     @Test
-    fun `seek preview is clamped to duration`() {
-        assertEquals(60_000L, PlayerGesturePolicy.seekPreview(50_000L, 300f, 300, 60_000L))
+    fun `horizontal seek scales by width and limits long and short videos`() {
+        assertEquals(70_000L, PlayerGesturePolicy.seekPosition(60_000, 50f, 300, 180_000))
+        assertEquals(50_000L, PlayerGesturePolicy.seekPosition(60_000, -50f, 300, 180_000))
+        assertEquals(120_000L, PlayerGesturePolicy.seekPosition(60_000, 400f, 300, 180_000))
+        assertEquals(15_000L, PlayerGesturePolicy.seekPosition(10_000, 75f, 300, 20_000))
+        assertEquals(0L, PlayerGesturePolicy.seekPosition(2_000, -100f, 300, 20_000))
+        assertEquals(20_000L, PlayerGesturePolicy.seekPosition(18_000, 100f, 300, 20_000))
     }
 }

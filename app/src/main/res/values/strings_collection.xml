@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="collection_title">我的收藏</string>
+    <string name="collection_edit_title">编辑收藏</string>
+    <string name="collection_selected_count">已选 %1$d 部</string>
+    <string name="collection_all">全部</string>
+    <string name="collection_updated">有更新</string>
+    <string name="collection_new_episodes">有更新</string>
+    <string name="collection_remove">取消收藏</string>
+    <string name="collection_remove_count">取消收藏（%1$d）</string>
+    <string name="collection_remove_title">取消收藏？</string>
+    <string name="collection_remove_confirmation">将从我的收藏中移除选中的 %1$d 部影片，不会删除本地已下载视频。</string>
+    <string name="collection_no_updates">当前分类暂无收藏</string>
+    <string name="collection_empty_title">暂无收藏影片</string>
+    <string name="collection_empty_desc">在播放详情页点击「收藏」即可把喜欢的影片加入追更片单。</string>
+    <string name="collection_empty_filtered_desc">可切换上方状态标签查看其他收藏影片。</string>
+    <string name="collection_checking">正在检查更新…</string>
+    <string name="collection_check_failed">部分检查失败，点击重试</string>
+    <string name="collection_check_done">检查完成 · 下拉刷新</string>
+    <string name="collection_latest">最新：%1$s</string>
+    <string name="collection_watched">看到 %1$s</string>
+    <string name="collection_not_watched">尚未观看</string>
+    <string name="collection_checked">上次检查：%1$s</string>
+    <string name="collection_not_checked">尚未检查更新</string>
+    <string name="collection_unknown_episode">未知剧集</string>
+    <string name="collection_sort_sheet_title">收藏排序方式</string>
+    <string name="collection_sort_sheet_sub">排序仅改变当前展示顺序，不影响收藏片单</string>
+    <string name="collection_sort_fav_time">按收藏时间</string>
+    <string name="collection_sort_fav_time_short">收藏时间</string>
+    <string name="collection_sort_fav_time_desc">最新加入收藏的影片排在最前</string>
+    <string name="collection_sort_update">有更新优先</string>
+    <string name="collection_sort_update_short">有更新优先</string>
+    <string name="collection_sort_update_desc">将有新剧集更新的追更影片置顶</string>
+    <string name="collection_sort_watch">按最近观看</string>
+    <string name="collection_sort_watch_short">最近观看</string>
+    <string name="collection_sort_watch_desc">正在追看的影片优先展示</string>
+    <string name="collection_sort_title">按片名排序</string>
+    <string name="collection_sort_title_short">片名</string>
+    <string name="collection_sort_title_desc">按影片标题名称顺序整理</string>
+    <string name="collection_peek_play">立即播放</string>
+</resources>

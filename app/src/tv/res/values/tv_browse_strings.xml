@@ -1,0 +1,35 @@
+<resources>
+    <string name="tv_browse_brand">影幕</string>
+    <string name="tv_browse_home">首页</string>
+    <string name="tv_browse_search">搜索</string>
+    <string name="tv_browse_movies">电影</string>
+    <string name="tv_browse_series">电视剧</string>
+    <string name="tv_browse_favorites">收藏</string>
+    <string name="tv_browse_history">历史</string>
+    <string name="tv_browse_settings">设置</string>
+    <string name="tv_browse_continue">继续观看</string>
+    <string name="tv_browse_picks">今日精选</string>
+    <string name="tv_browse_hint">搜索电影、电视剧</string>
+    <string name="tv_browse_recent">最近搜索</string>
+    <string name="tv_browse_no_search_history">还没有搜索记录，按确定键输入片名</string>
+    <string name="tv_browse_suggest">搜索建议</string>
+    <string name="tv_browse_retry">重试</string>
+    <string name="tv_browse_restricted">片源服务暂不支持当前地区</string>
+    <string name="tv_browse_view_history">查看观看历史</string>
+    <string name="tv_browse_error">加载失败，请检查网络连接</string>
+    <string name="tv_browse_no_new">本次没有新的影片，可继续加载</string>
+    <string name="tv_browse_empty">暂无影片</string>
+    <string name="tv_browse_no_results">没有找到相关影片，请更换关键词</string>
+    <string name="tv_browse_no_favorites">还没有收藏，进入影片详情即可收藏</string>
+    <string name="tv_browse_no_history">还没有观看记录</string>
+    <string name="tv_browse_loading">正在加载影片</string>
+    <string name="tv_browse_more">加载更多</string>
+    <string name="tv_browse_clear">清空历史</string>
+    <string name="tv_browse_confirm">要删除列表中 %1$d 部影片的观看历史和播放进度吗？同步后，已连接的手机也会删除这些记录。</string>
+    <string name="tv_browse_clear_failed">清空失败，请重试</string>
+    <string name="tv_browse_position">%1$d / %2$d</string>
+    <string name="tv_browse_image_retry">封面加载失败 · 按菜单键重试</string>
+    <string name="tv_browse_percent">已看 %1$d%%</string>
+    <string name="tv_browse_details">按确定键查看详情</string>
+    <string name="tv_browse_play">按确定键继续播放</string>
+</resources>

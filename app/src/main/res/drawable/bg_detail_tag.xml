@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 题材标签：浅底细描边的小标签，与正文行区分层级但不抢视觉重量。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/field_bg" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/outline" />
+    <corners android:radius="@dimen/dp_6" />
+</shape>

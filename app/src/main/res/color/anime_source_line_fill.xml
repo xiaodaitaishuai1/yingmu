@@ -1,0 +1,4 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/episode_card_current_bg" />
+    <item android:color="@color/chip_bg" />
+</selector>

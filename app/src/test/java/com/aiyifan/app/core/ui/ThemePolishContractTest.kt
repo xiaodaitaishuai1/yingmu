@@ -18,9 +18,13 @@ class ThemePolishContractTest {
     }
 
     @Test
-    fun `primary and outline buttons have eight dp rounded corners`() {
-        assertEquals("@dimen/dp_8", cornerRadius("bg_button_primary"))
-        assertEquals("@dimen/dp_8", cornerRadius("bg_button_outline"))
+    fun `primary and outline buttons share the twenty four dp action radius`() {
+        // DESIGN.md「Shapes」：有背景的操作按钮统一 24dp 圆角，两个按钮使用同一轮廓。
+        assertEquals("@dimen/action_button_radius", styleItem("ShapeAppearanceOverlay.Aiyifan.ActionButton", "cornerSize"))
+        for (name in listOf("Widget.Aiyifan.ActionButton", "Widget.Aiyifan.OutlinedActionButton")) {
+            assertEquals("@style/ShapeAppearanceOverlay.Aiyifan.ActionButton", styleItem(name, "shapeAppearanceOverlay"))
+        }
+        assertEquals("24dp", dimenValue("action_button_radius"))
     }
 
     @Test
@@ -33,33 +37,51 @@ class ThemePolishContractTest {
     @Test
     fun `simple list overlays a centered illustrated empty state`() {
         val root = root(layout("activity_simple_list"))
-        assertEquals("FrameLayout", root.tagName)
-        assertEquals("center", view(root, "emptyState").getAttribute("android:gravity"))
-        assertEquals("ImageView", view(root, "emptyArtwork").tagName)
+        val empty = view(root, "emptyView")
+        assertEquals("FrameLayout", (empty.parentNode as Element).tagName)
+        assertEquals("center", empty.getAttribute("android:layout_gravity"))
+        assertEquals("center", empty.getAttribute("android:gravity"))
+        assertEquals("TextView", view(empty, "emptyTitle").tagName)
+        assertEquals("TextView", view(empty, "emptyDesc").tagName)
     }
 
     @Test
-    fun `critical text buttons reserve forty four dp height`() {
-        assertEquals("@dimen/dp_44", view(root(layout("item_video_card")), "playButton").getAttribute("android:layout_height"))
+    fun `detail actions reserve forty eight dp touch targets`() {
+        // 触控目标下限是 48dp（DESIGN.md「Shapes」），卡片播放按钮与详情页三个操作一致。
+        assertEquals("@dimen/dp_48", view(root(layout("item_video_card")), "playButton").getAttribute("android:layout_height"))
         val player = root(layout("activity_video_player"))
-        assertEquals("@dimen/dp_44", view(player, "favoriteButton").getAttribute("android:layout_height"))
-        assertEquals("@dimen/dp_44", view(player, "shareButton").getAttribute("android:layout_height"))
+        for (id in listOf("favoriteButton", "shareButton", "downloadButton")) {
+            assertEquals("@dimen/dp_48", view(player, id).getAttribute("android:layout_height"))
+        }
     }
 
     @Test
-    fun `main status inset is backed by the semantic surface`() {
-        assertEquals("@color/surface", view(root(layout("activity_main")), "fragmentContainer").getAttribute("android:background"))
+    fun `bottom destinations use floating capsule dock and downloads toolbar uses the page`() {
+        val homeBackground = view(root(layout("activity_main")), "bottomTabs").getAttribute("android:background")
+        val downloads = root(layout("activity_downloads"))
+        assertEquals("@drawable/bg_floating_dock", homeBackground)
+        assertEquals("@color/page_bg", view(downloads, "topBar").getAttribute("android:background"))
     }
 
     private fun colorNames(directory: String): Set<String> = root(resource("$directory/colors.xml"))
         .getElementsByTagName("color")
         .let { nodes -> (0 until nodes.length).map { nodes.item(it) as Element }.map { it.getAttribute("name") }.toSet() }
 
-    private fun cornerRadius(name: String): String = root(resource("drawable/$name.xml"))
-        .getElementsByTagName("corners")
-        .item(0)
-        .let { it as Element }
-        .getAttribute("android:radius")
+    private fun styleItem(style: String, name: String): String =
+        elements(root(resource("values/styles.xml")), "style").first { it.getAttribute("name") == style }
+            .let { elements(it, "item").first { item -> item.getAttribute("name") == name } }
+            .textContent.trim()
+
+    private fun elements(parent: Element, tag: String): Sequence<Element> =
+        parent.getElementsByTagName(tag).let { nodes ->
+            (0 until nodes.length).asSequence().map { nodes.item(it) as Element }
+        }
+
+    private fun dimension(name: String): Element = root(resource("values/dimens.xml"))
+        .getElementsByTagName("dimen")
+        .let { nodes -> (0 until nodes.length).map { nodes.item(it) as Element }.first { it.getAttribute("name") == name } }
+
+    private fun dimenValue(name: String): String = dimension(name).textContent.trim()
 
     private fun layout(name: String): File = resource("layout/$name.xml")
 

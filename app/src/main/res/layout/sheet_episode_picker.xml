@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  全部集数弹窗：标题 + 一行状态 + 自适应网格。
+  列数由 EpisodePickerLayout 按弹窗真实宽度算，不按屏幕宽度。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View android:id="@+id/handle" android:layout_width="38dp" android:layout_height="@dimen/dp_4"
+        android:layout_gravity="center_horizontal" android:layout_marginTop="@dimen/dp_10"
+        android:background="@drawable/bg_sheet_handle" android:importantForAccessibility="no" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="@dimen/dp_20" android:paddingTop="@dimen/dp_12" android:paddingEnd="@dimen/dp_20">
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+
+            <TextView android:id="@+id/title" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/text_primary"
+                android:textSize="@dimen/sp_20" android:textStyle="bold" />
+
+            <TextView android:id="@+id/subtitle" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4"
+                android:ellipsize="end" android:maxLines="1" android:textColor="@color/text_secondary"
+                android:textSize="@dimen/sp_13" />
+        </LinearLayout>
+
+        <ImageButton android:id="@+id/closeButton" android:layout_width="@dimen/dp_48"
+            android:layout_height="@dimen/dp_48" android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/download_sheet_close" android:padding="@dimen/dp_14"
+            android:src="@drawable/ic_close" app:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_1"
+        android:layout_marginTop="@dimen/dp_8"
+        android:background="@color/outline"
+        android:importantForAccessibility="no" />
+
+    <TextView android:id="@+id/meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum" android:paddingHorizontal="@dimen/dp_20"
+        android:paddingTop="@dimen/dp_10" android:paddingBottom="@dimen/dp_4"
+        android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12" />
+
+    <!--
+      网格高度采用 0dp + layout_weight="1"，由 SpringSheetFrameLayout 按内容自然高度与自适应停靠锚点测量：
+      集数少时贴合内容自然高度，集数多时默认停靠半屏锚点并支持上拉至全展开锚点及内部滚动。
+
+      注意水平内边距：标题行是 20dp；网格这里写 16dp，因为每个格子自身还有 4dp 外边距，
+      16 + 4 = 20dp，格子的左缘才和标题对齐（EpisodePickerLayout.PADDING_DP 同步按 16 算）。
+    -->
+    <com.aiyifan.app.core.ui.FadingVerticalRecyclerView android:id="@+id/episodeGrid"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false" android:overScrollMode="ifContentScrolls"
+        android:paddingHorizontal="@dimen/dp_16" android:paddingTop="@dimen/dp_4"
+        android:paddingBottom="@dimen/dp_8" />
+</LinearLayout>

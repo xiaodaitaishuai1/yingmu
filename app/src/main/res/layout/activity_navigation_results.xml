@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_56"
+        android:background="@color/page_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/dp_8"
+        android:paddingEnd="@dimen/dp_8">
+
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="@dimen/dp_48"
+            android:layout_height="@dimen/dp_48"
+            android:background="@drawable/bg_circle_surface_btn"
+            android:contentDescription="@string/hardcoded_text_001"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_back"
+            app:tint="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dp_6"
+            android:layout_marginEnd="@dimen/dp_8"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/sp_17"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/searchButton"
+            android:layout_width="@dimen/dp_48"
+            android:layout_height="@dimen/dp_48"
+            android:background="@drawable/bg_circle_surface_btn"
+            android:contentDescription="@string/catalog_search"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_anime_search"
+            app:tint="@color/text_primary" />
+
+        <!-- 保留 ID 以兼容旧引用；筛选已改为下方页内多行可折叠横向 Tabs -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="@dimen/page_content_inset"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/sortAction"
+                layout="@layout/item_catalog_result_action" />
+
+            <include
+                android:id="@+id/filterAction"
+                layout="@layout/item_catalog_result_action" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/navigationAppBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_page"
+            app:elevation="0dp">
+
+            <!-- 页内多行可折叠分类 Tabs（随下方内容一起滚动，不再固定占满顶部） -->
+            <LinearLayout
+                android:id="@+id/inlineFilterPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/dp_4"
+                app:layout_scrollFlags="scroll">
+
+                <com.aiyifan.app.core.ui.FadingHorizontalScrollView
+                    android:id="@+id/resultChannelsScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/resultChannels"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/page_content_inset"
+                        android:paddingEnd="@dimen/page_content_inset" />
+                </com.aiyifan.app.core.ui.FadingHorizontalScrollView>
+
+                <LinearLayout
+                    android:id="@+id/primaryFilterRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <LinearLayout
+                    android:id="@+id/extraFilterRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/toggleFiltersButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="@dimen/dp_36"
+                    android:paddingVertical="@dimen/dp_6"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/sp_12"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/dp_1"
+                    android:layout_marginHorizontal="@dimen/page_content_inset"
+                    android:background="@color/outline" />
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <FrameLayout
+            android:id="@+id/resultContentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <com.aiyifan.app.core.ui.PosterGridView
+                android:id="@+id/recycler"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingStart="@dimen/dp_11"
+                android:paddingTop="@dimen/dp_10"
+                android:paddingEnd="@dimen/dp_11"
+                android:paddingBottom="@dimen/dp_16" />
+
+            <com.aiyifan.app.core.ui.SkeletonLayout
+                android:id="@+id/resultSkeleton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:accessibilityLiveRegion="polite"
+                android:contentDescription="@string/video_loading"
+                android:importantForAccessibility="yes"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.aiyifan.app.core.ui.PosterGridView
+                    android:id="@+id/resultSkeletonGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:importantForAccessibility="noHideDescendants"
+                    android:paddingStart="@dimen/dp_11"
+                    android:paddingTop="@dimen/dp_10"
+                    android:paddingEnd="@dimen/dp_11"
+                    android:paddingBottom="@dimen/dp_16" />
+            </com.aiyifan.app.core.ui.SkeletonLayout>
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/resultStatusContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/resultStatus"
+                layout="@layout/view_content_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center" />
+        </FrameLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <include
+        android:id="@+id/pageStatus"
+        layout="@layout/view_content_status" />
+</LinearLayout>

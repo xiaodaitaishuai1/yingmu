@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 详情资料行：左列字段名固定宽度，右列取值可换行。由代码按需 inflate，缺字段即不创建。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="true"
+    android:orientation="horizontal"
+    android:paddingVertical="@dimen/dp_3">
+
+    <TextView
+        android:id="@+id/factLabel"
+        android:layout_width="@dimen/detail_fact_label_width"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/sp_12" />
+
+    <TextView
+        android:id="@+id/factValue"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:lineSpacingExtra="@dimen/dp_1"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/sp_12" />
+</LinearLayout>

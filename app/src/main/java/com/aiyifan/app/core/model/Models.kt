@@ -25,6 +25,8 @@ data class VideoSummary(
     val actor: String? = null,
     val director: String? = null,
     val episodePreviews: List<Episode> = emptyList(),
+    val releaseDate: String? = null,
+    val language: String? = null,
 )
 
 data class SearchSuggestion(
@@ -42,6 +44,12 @@ data class Episode(
     val watchProgressMs: Long = 0L,
     val opSecond: Long? = null,
     val epSecond: Long? = null,
+    val playbackHeaders: Map<String, String> = emptyMap(),
+    val playbackMimeType: String? = null,
+    val playbackSourceId: String? = null,
+    val playbackChannel: String? = null,
+    val playbackEntryId: String? = null,
+    val sourceEpisodeNumber: String? = null,
 )
 
 data class PlaybackLanguage(
@@ -49,16 +57,6 @@ data class PlaybackLanguage(
     val name: String,
 )
 
-data class Comment(
-    val id: Long,
-    val content: String,
-    val userName: String,
-    val avatarUrl: String? = null,
-    val postTime: String,
-    val likeCount: Int = 0,
-    val liked: Boolean = false,
-    val replies: List<Comment> = emptyList(),
-)
 
 data class VideoDetail(
     val mediaKey: String,
@@ -66,6 +64,11 @@ data class VideoDetail(
     val coverUrl: String,
     val videoType: Int,
     val typeName: String? = null,
+    val genres: List<String> = emptyList(),
+    val region: String? = null,
+    val language: String? = null,
+    val score: String? = null,
+    val totalEpisodes: Int = 0,
     val director: String? = null,
     val actor: String? = null,
     val introduce: String? = null,
@@ -77,10 +80,19 @@ data class VideoDetail(
     val commentEnabled: Boolean = true,
     val episodes: List<Episode> = emptyList(),
     val languages: List<PlaybackLanguage> = emptyList(),
-    val related: List<VideoSummary> = emptyList(),
+    val sourceOriginalTitle: String? = null,
 ) {
     val defaultEpisode: Episode?
         get() = episodes.firstOrNull()
+
+    /**
+     * 剧集是否带可用标题。
+     *
+     * 番剧源自 Bangumi，episodeTitle 形如「1 · 初次相遇」；tripdata 的影视与短剧只给
+     * 「01」「02」这样的序号。选集界面用这一属性分配标题的空间。
+     */
+    val hasTitledEpisodes: Boolean
+        get() = episodes.any { EpisodeTitles.hasTitle(it.episodeTitle) }
 }
 
 data class WatchHistory(
@@ -92,6 +104,7 @@ data class WatchHistory(
     val progressMs: Long,
     val durationMs: Long,
     val updatedAt: Long,
+    val episodeTitle: String? = null,
 )
 
 data class FavoriteVideo(
@@ -101,3 +114,13 @@ data class FavoriteVideo(
     val videoType: Int,
     val createdAt: Long,
 )
+
+/** Latest successful check and the stable episode keys actually acknowledged by the viewer. */
+data class FavoriteTracking(
+    val knownEpisodeKeys: Set<String>,
+    val latestEpisodeKeys: Set<String>,
+    val latestEpisodeTitle: String?,
+    val checkedAt: Long,
+) {
+    val hasUpdates: Boolean get() = !knownEpisodeKeys.containsAll(latestEpisodeKeys)
+}

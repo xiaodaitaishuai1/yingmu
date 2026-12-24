@@ -23,7 +23,7 @@ class TvFlavorContractTest {
             .single { it.getAttribute("android:name") == ".feature.tv.TvMainActivity" }
 
         assertEquals("@drawable/tv_launcher_banner", application.getAttribute("android:banner"))
-        assertEquals("true", document.feature("android.software.leanback").getAttribute("android:required"))
+        assertEquals("false", document.feature("android.software.leanback").getAttribute("android:required"))
         assertEquals("false", document.feature("android.hardware.touchscreen").getAttribute("android:required"))
         assertEquals("true", tvActivity.getAttribute("android:exported"))
         assertEquals("landscape", tvActivity.getAttribute("android:screenOrientation"))
@@ -32,6 +32,7 @@ class TvFlavorContractTest {
             tvActivity.elements("category")
                 .any { it.getAttribute("android:name") == "android.intent.category.LEANBACK_LAUNCHER" },
         )
+        assertTrue(tvActivity.elements("category").any { it.getAttribute("android:name") == "android.intent.category.LAUNCHER" })
         assertFalse(document.elements("activity").any { it.getAttribute("android:name").endsWith("LoginActivity") })
         assertFalse(document.hasPermission("android.permission.SYSTEM_ALERT_WINDOW"))
         assertFalse(document.hasPermission("android.permission.WRITE_SETTINGS"))
@@ -42,7 +43,7 @@ class TvFlavorContractTest {
                 .any { it.getAttribute("android:foregroundServiceType").split("|").contains("mediaPlayback") },
         )
         assertFalse(document.elements("activity").any { it.hasAttribute("android:supportsPictureInPicture") })
-        assertEquals("爱壹帆 TV", tvStringsDocument().stringValue("app_name"))
+        assertEquals("影幕 TV", tvStringsDocument().stringValue("app_name"))
 
         val banner = tvLauncherBanner()
         assertTrue(banner.isFile)

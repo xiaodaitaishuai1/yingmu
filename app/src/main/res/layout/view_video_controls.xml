@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2020 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+  <LinearLayout android:id="@id/exo_bottom_bar"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_gravity="bottom"
+      android:background="@drawable/bg_player_bottom_fade"
+      android:layoutDirection="ltr"
+      android:orientation="vertical"
+      android:paddingHorizontal="@dimen/dp_8"
+      android:paddingBottom="@dimen/dp_4">
+
+    <LinearLayout android:id="@id/exo_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal">
+
+      <ImageButton android:id="@+id/portraitPlayPauseButton"
+          android:layout_width="48dp"
+          android:layout_height="48dp"
+          android:background="?attr/selectableItemBackgroundBorderless"
+          android:contentDescription="@string/listen_video_play"
+          android:padding="14dp"
+          android:scaleType="fitCenter"
+          android:src="@drawable/ic_play"
+          app:tint="@android:color/white" />
+
+      <TextView android:id="@id/exo_position"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:fontFeatureSettings="tnum"
+          android:gravity="center_vertical"
+          android:includeFontPadding="false"
+          android:textColor="@android:color/white"
+          android:textSize="@dimen/sp_11" />
+
+      <androidx.media3.ui.DefaultTimeBar android:id="@id/exo_progress"
+          android:layout_width="0dp"
+          android:layout_height="36dp"
+          android:layout_marginHorizontal="@dimen/dp_8"
+          android:layout_weight="1"
+          app:bar_gravity="center"
+          app:bar_height="3.5dp"
+          app:buffered_color="#66FFFFFF"
+          app:played_color="@color/accent"
+          app:scrubber_color="@android:color/white"
+          app:scrubber_dragged_size="14dp"
+          app:scrubber_enabled_size="10dp"
+          app:touch_target_height="36dp"
+          app:unplayed_color="#47FFFFFF" />
+
+      <TextView android:id="@id/exo_duration"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:fontFeatureSettings="tnum"
+          android:gravity="center_vertical"
+          android:includeFontPadding="false"
+          android:textColor="@android:color/white"
+          android:textSize="@dimen/sp_11" />
+
+      <ImageButton android:id="@+id/portraitFullScreenButton"
+          android:layout_width="48dp"
+          android:layout_height="48dp"
+          android:background="?attr/selectableItemBackgroundBorderless"
+          android:contentDescription="@string/hardcoded_text_023"
+          android:padding="14dp"
+          android:scaleType="fitCenter"
+          android:src="@drawable/ic_fullscreen"
+          app:tint="@android:color/white" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/playerToolbarRow"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_48"
+        android:gravity="center_vertical"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+      <ImageButton android:id="@id/exo_play_pause"
+          android:contentDescription="@string/listen_video_play"
+          style="@style/ExoStyledControls.Button.Center.PlayPause"
+          android:layout_width="48dp"
+          android:layout_height="48dp"
+          android:padding="14dp"
+          android:scaleType="fitCenter" />
+
+      <ImageButton android:id="@+id/playerNextEpisodeButton"
+          android:layout_width="48dp"
+          android:layout_height="48dp"
+          android:background="?attr/selectableItemBackgroundBorderless"
+          android:padding="14dp"
+          android:scaleType="fitCenter"
+          android:src="@drawable/ic_skip_next"
+          app:tint="@android:color/white"
+          android:contentDescription="@string/floating_player_next_episode"
+          android:visibility="gone" />
+
+      <FrameLayout
+          android:layout_width="0dp"
+          android:layout_height="match_parent"
+          android:layout_weight="1">
+
+        <com.aiyifan.app.core.ui.FadingHorizontalScrollView
+            android:id="@+id/playerSecondaryControls"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:scrollbars="none">
+
+          <LinearLayout
+              android:layout_width="wrap_content"
+              android:layout_height="match_parent"
+              android:gravity="center_vertical"
+              android:orientation="horizontal">
+
+            <Button android:id="@+id/playerSpeedButton"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_player_hud_pill"
+                android:minWidth="48dp"
+                android:paddingHorizontal="14dp"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:backgroundTint="@null" />
+
+            <Button android:id="@+id/playerEpisodePickerButton"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_player_hud_pill"
+                android:minWidth="48dp"
+                android:paddingHorizontal="14dp"
+                android:text="@string/player_episodes"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:backgroundTint="@null" />
+
+            <ImageButton android:id="@id/exo_subtitle"
+                android:contentDescription="@string/player_subtitle_tracks"
+                style="@style/ExoStyledControls.Button.Bottom.CC"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="14dp"
+                android:scaleType="fitCenter" />
+
+            <TextView android:id="@+id/playerSleepTimerButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_player_hud_pill"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/sleep_timer_title"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+          </LinearLayout>
+        </com.aiyifan.app.core.ui.FadingHorizontalScrollView>
+      </FrameLayout>
+
+      <ImageButton android:id="@+id/fullScreenButton"
+          style="@style/ExoStyledControls.Button.Bottom.FullScreen"
+          android:layout_width="48dp"
+          android:layout_height="48dp"
+          android:padding="14dp"
+          android:scaleType="fitCenter"
+          android:src="@drawable/ic_fullscreen"
+          android:contentDescription="@string/hardcoded_text_023" />
+
+    </LinearLayout>
+  </LinearLayout>
+
+  <FrameLayout android:id="@id/exo_minimal_controls"
+      android:visibility="invisible"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_gravity="bottom"
+      android:layout_marginBottom="@dimen/player_controls_compact_bottom_margin">
+
+    <ImageButton android:id="@+id/playerCompactPlayPause"
+        android:contentDescription="@string/listen_video_play"
+        style="@style/ExoStyledControls.Button.Center.PlayPause"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="start|center_vertical"
+        android:padding="14dp"
+        android:scaleType="fitCenter" />
+
+    <ImageButton android:id="@+id/playerCompactFullscreen"
+        style="@style/ExoStyledControls.Button.Bottom.FullScreen"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="end|center_vertical"
+        android:padding="14dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_fullscreen"
+        android:contentDescription="@string/hardcoded_text_023" />
+
+  </FrameLayout>
+
+</merge>

@@ -1,31 +1,221 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_12" android:background="@drawable/bg_surface" android:orientation="vertical" android:padding="@dimen/dp_10">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/gap_md"
+    android:background="@drawable/bg_surface"
+    android:orientation="vertical"
+    android:padding="@dimen/dp_12">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_187" android:orientation="horizontal">
+    <LinearLayout
+        android:id="@+id/resultTop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:clickable="true"
+        android:focusable="true"
+        android:minHeight="112dp"
+        android:orientation="horizontal">
 
-        <ImageView android:id="@+id/poster" android:layout_width="@dimen/dp_140" android:layout_height="@dimen/dp_187" android:background="@drawable/bg_poster" android:clipToOutline="true" android:contentDescription="@string/video_poster" android:scaleType="centerCrop" />
+        <FrameLayout
+            android:id="@+id/posterContainer"
+            android:layout_width="82dp"
+            android:layout_height="112dp"
+            android:background="@color/surface_2">
 
-        <LinearLayout android:layout_width="@dimen/dp_0" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_12" android:layout_weight="1" android:orientation="vertical">
+            <ImageView
+                android:id="@+id/poster"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/video_poster"
+                android:scaleType="centerCrop" />
 
-            <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textColor="@color/text_primary" android:textSize="@dimen/sp_16" android:textStyle="bold" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_poster_bottom_scrim"
+                android:importantForAccessibility="no" />
 
-            <TextView android:id="@+id/primaryMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:ellipsize="end" android:maxLines="1" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12" />
+            <TextView
+                android:id="@+id/posterPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="@dimen/dp_6"
+                android:background="@drawable/bg_poster_badge_pill"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/dp_6"
+                android:paddingVertical="2dp"
+                android:textColor="@color/white"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
 
-            <TextView android:id="@+id/secondaryMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:ellipsize="end" android:maxLines="2" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dp_12"
+            android:layout_weight="1"
+            android:minHeight="112dp"
+            android:orientation="vertical">
 
-            <TextView android:id="@+id/credits" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:ellipsize="end" android:maxLines="3" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12" />
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/badgesRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp_6"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/scorePill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dp_6"
+                    android:background="@drawable/bg_search_score_pill"
+                    android:includeFontPadding="false"
+                    android:paddingHorizontal="7dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="@color/accent_text"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/categoryPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_search_cat_pill"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingHorizontal="7dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/metaText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp_6"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="11.5sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/descText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:alpha="0.86"
+                android:ellipsize="end"
+                android:lineSpacingExtra="2dp"
+                android:maxLines="2"
+                android:textColor="@color/text_secondary"
+                android:textSize="11.5sp"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/episodePreviewRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_10" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+    <LinearLayout
+        android:id="@+id/actionsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp_10"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <HorizontalScrollView android:layout_width="@dimen/dp_0" android:layout_height="@dimen/dp_32" android:layout_weight="1" android:scrollbars="none">
+        <LinearLayout
+            android:id="@+id/playButton"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_accent_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/dp_14">
 
-            <LinearLayout android:id="@+id/episodePreviewContainer" android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal" />
-        </HorizontalScrollView>
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="5dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_play"
+                app:tint="@color/text_on_accent" />
 
-        <TextView android:id="@+id/viewAllButton" android:layout_width="wrap_content" android:layout_height="@dimen/dp_32" android:layout_marginStart="@dimen/dp_8" android:background="@drawable/bg_button_outline" android:gravity="center" android:paddingStart="@dimen/dp_10" android:paddingEnd="@dimen/dp_10" android:text="@string/hardcoded_text_045" android:textColor="@color/text_primary" android:textSize="@dimen/sp_12" />
+            <TextView
+                android:id="@+id/playButtonLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/search_play_now"
+                android:textColor="@color/text_on_accent"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/downloadButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="@dimen/dp_8"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="15dp">
+
+            <ImageView
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:layout_marginEnd="5dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_download"
+                app:tint="@color/text_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="@string/search_download_action"
+                android:textColor="@color/text_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
-    <Button android:id="@+id/playButton" android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:layout_marginTop="@dimen/dp_10" android:background="@drawable/bg_button_primary" android:gravity="center" android:includeFontPadding="false" app:backgroundTint="@null" android:text="@string/hardcoded_text_046" android:textColor="@color/text_on_accent" />
+    <LinearLayout
+        android:id="@+id/episodeGrid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp_10"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:visibility="gone" />
 </LinearLayout>

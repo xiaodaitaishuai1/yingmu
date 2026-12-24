@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="listen_video_cover_max_width">280dp</dimen>
+    <dimen name="listen_video_cover_width">280dp</dimen>
+    <dimen name="listen_video_cover_height">420dp</dimen>
+    <dimen name="listen_video_content_max_width">360dp</dimen>
+    <string name="listen_video">听视频</string>
+    <string name="listen_video_back">返回</string>
+    <string name="listen_video_previous">上一集</string>
+    <string name="listen_video_next">下一集</string>
+    <string name="listen_video_play">播放</string>
+    <string name="listen_video_pause">暂停</string>
+    <string name="listen_video_episode_number">第 %1$s 集</string>
+    <string name="listen_video_episode_count">第 %1$s 集 · 共 %2$d 集</string>
+    <string name="listen_video_current_episode">当前第 %1$s 集</string>
+    <string name="listen_video_select_episode">选择剧集，当前第 %1$s 集</string>
+    <string name="listen_video_episode_unavailable">当前无网络连接，只能播放已下载剧集</string>
+    <string name="listen_video_start_failed">暂时无法开启听视频</string>
+    <string name="listen_video_playback_failed">音频播放失败，请重试</string>
+</resources>

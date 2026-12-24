@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anime_entry">追番</string>
+    <string name="anime_explore_title">探索</string>
+    <string name="anime_trending">热门番剧</string>
+    <string name="anime_airing_schedule">新番时间表</string>
+    <string name="anime_ranking">热度排行</string>
+    <string name="anime_trending_more">更多</string>
+    <string name="anime_recommended">推荐</string>
+    <string name="anime_trending_empty">暂无热门番剧</string>
+    <string name="anime_recommendations_empty">暂无推荐番剧</string>
+    <string name="anime_airing_empty">当天暂无新番更新</string>
+    <string name="anime_airing_today">今天 · %1$s</string>
+    <string name="anime_airing_episode">第 %1$s 集</string>
+    <string name="anime_rank_number">第 %1$d 名</string>
+    <string name="anime_close_page">返回</string>
+    <string name="anime_search_hint">搜索番剧</string>
+    <string name="anime_empty_episodes">暂无正片剧集</string>
+    <string name="anime_source_picker">选择片源</string>
+    <string name="anime_source_bangumi">Bangumi</string>
+    <string name="anime_search_source_select">选择</string>
+    <string name="anime_search_source_selected">当前片源</string>
+    <string name="anime_search_source_select_description">选择 %1$s</string>
+    <string name="anime_source_update">更新片源配置</string>
+    <string name="anime_source_update_message">如无法访问订阅地址，请开启魔法后再试。</string>
+    <string name="anime_source_update_confirm">立即更新</string>
+    <string name="anime_source_updating">正在更新片源配置…</string>
+    <string name="anime_source_update_success">片源配置已更新</string>
+    <string name="anime_source_update_failed">更新失败，请检查网络后重试</string>
+    <string name="anime_source_missing">片源配置不可用，请手动更新</string>
+    <string name="anime_playback_sources">数据源</string>
+    <string name="anime_source_default_line">默认线路</string>
+    <string name="anime_source_active_line">%1$s · %2$s</string>
+    <string name="anime_source_loading_lines">正在查询线路…</string>
+    <string name="anime_source_episode_missing">暂无当前集</string>
+    <string name="anime_source_access_restricted">访问受限</string>
+    <string name="anime_source_site_request_failed">查询失败</string>
+    <string name="anime_source_waiting_for_episode">等待剧集信息</string>
+    <string name="anime_source_line_failed">所选线路播放失败</string>
+
+    <!-- 播放器中央全阶段提示 -->
+    <string name="anime_stage_loading_detail">正在加载番剧信息…</string>
+    <string name="anime_stage_selecting_source">正在自动选择数据源，请稍候</string>
+    <string name="anime_stage_switching_candidate">正在尝试切换至：%1$s · %2$s</string>
+    <string name="anime_stage_resolving_link">正在解析资源链接</string>
+    <string name="anime_stage_resolving_hint">通常几秒内完成，否则请切换数据源</string>
+    <string name="anime_stage_preparing_video">资源解析成功，正在准备视频</string>
+    <string name="anime_stage_buffering">正在缓冲…</string>
+    <string name="anime_stage_buffering_slow_hint">缓冲耗时过长，可尝试切换数据源</string>
+    <string name="anime_failure_no_source">当前集暂未匹配到可用数据源</string>
+    <string name="anime_failure_resolve_timeout">资源链接解析超时，请切换数据源重试</string>
+    <string name="anime_failure_startup">视频加载失败，请切换数据源或重试</string>
+    <string name="anime_action_switch_source">切换数据源</string>
+    <string name="anime_action_retry">重试</string>
+
+    <!-- 详情页换源摘要卡片 -->
+    <string name="anime_summary_auto_selecting">正在自动选择数据源</string>
+    <string name="anime_summary_switching_to">正在切换至 %1$s · %2$s…</string>
+    <string name="anime_summary_switching">正在切换数据源…</string>
+    <string name="anime_summary_checked_progress">正在查找数据源 · %1$d/%2$d</string>
+    <string name="anime_summary_checked_waiting">正在并发查询各数据源…</string>
+    <string name="anime_summary_overflow">+%1$d</string>
+    <string name="anime_summary_matched_title">匹配：%1$s</string>
+    <string name="anime_summary_resolving_subtitle">正在解析该源播放地址…</string>
+    <string name="anime_card_type_label">番剧</string>
+    <string name="anime_summary_available_sites">%1$d 个可用番剧站点 · 支持自动匹配 / 手动查找</string>
+    <string name="anime_summary_action_change">切换</string>
+    <string name="anime_summary_action_view">查看</string>
+    <string name="anime_summary_action_select">选择</string>
+    <string name="anime_summary_manual_required_title">未自动匹配到可用数据源</string>
+    <string name="anime_summary_manual_required_subtitle">点击手动选择线路或改词查找</string>
+
+    <!-- 选源面板与手动查找 -->
+    <string name="anime_source_mode_auto">自动匹配</string>
+    <string name="anime_source_mode_manual">手动查找</string>
+    <string name="anime_source_reselect_auto">自动重选</string>
+    <string name="anime_source_current_badge">当前使用</string>
+    <string name="anime_source_line_count">%1$d 条线路</string>
+    <string name="anime_source_target_summary">当前匹配：%1$s · 共 %2$d 个数据源</string>
+    <string name="anime_source_unavailable_group">不可用或暂无当前集（%1$d）</string>
+    <string name="anime_source_rescue_manual">找不到想看的？手动查找</string>
+    <string name="anime_source_retry_single">重试</string>
+    <string name="anime_manual_target_episode">当前匹配目标：%1$s</string>
+    <string name="anime_manual_site_picker_label">数据源</string>
+    <string name="anime_manual_keyword_hint">输入关键词搜索该数据源</string>
+    <string name="anime_manual_search_action">搜索</string>
+    <string name="anime_manual_searching">正在搜索源站条目…</string>
+    <string name="anime_manual_empty_hits">未搜到相关条目，可尝试缩短或修改关键词</string>
+    <string name="anime_manual_search_failed">源站搜索失败，请点击搜索重试</string>
+    <string name="anime_manual_back_to_hits">返回搜索结果</string>
+    <string name="anime_manual_loading_episodes">正在获取线路与剧集…</string>
+    <string name="anime_manual_empty_channels">该条目暂无可用线路</string>
+    <string name="anime_manual_load_channels_failed">加载剧集列表失败，请返回重试</string>
+    <string name="anime_manual_remember_selection">记住选择（后续切集按位置自动匹配）</string>
+
+    <!-- 指定源批量下载 -->
+    <string name="anime_download_current_source">下载源：%1$s · %2$s</string>
+    <string name="anime_download_switch_source">切换</string>
+    <string name="anime_download_pick_source_title">选择下载数据源</string>
+    <string name="anime_download_back_to_episodes">返回选集</string>
+    <string name="anime_download_current_playing_tag">%1$s（当前）</string>
+    <string name="anime_download_episode_unavailable">该源暂无</string>
+    <string name="anime_download_checking_coverage">正在核对该线路可用集数…</string>
+</resources>

@@ -9,5 +9,6 @@ class AiyifanApp : Application() {
         super.onCreate()
         ThemePreferenceStore(this).applyCurrentMode()
         AppGraph.initialize(this)
+        com.aiyifan.app.core.sync.TvSync.install(this)
     }
 }

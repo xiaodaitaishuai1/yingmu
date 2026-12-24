@@ -1,9 +1,12 @@
 package com.aiyifan.app.feature.home
 
 import com.aiyifan.app.core.data.HomeVideoPage
+import com.aiyifan.app.core.data.withReleaseDate
 import com.aiyifan.app.core.model.VideoSummary
 
 class HomeFeedPagination {
+    var banners: List<VideoSummary> = emptyList()
+        private set
     private var shownItems = emptyList<VideoSummary>()
     private var nextPage = 2
     private var loadingPage: Int? = null
@@ -12,7 +15,11 @@ class HomeFeedPagination {
     val hasMore: Boolean
         get() = serverHasMore
 
+    val hasContent: Boolean
+        get() = shownItems.isNotEmpty() || banners.isNotEmpty()
+
     fun reset(response: HomeVideoPage): List<VideoSummary> {
+        banners = response.banners
         shownItems = response.videos.distinctBy(VideoSummary::mediaKey)
         nextPage = 2
         loadingPage = null
@@ -48,6 +55,10 @@ class HomeFeedPagination {
 
     fun cancelPending() {
         loadingPage = null
+    }
+
+    internal fun updateReleaseDates(dates: Map<String, String>) {
+        shownItems = shownItems.map { it.withReleaseDate(dates) }
     }
 
     fun reset(selected: List<VideoSummary>): List<VideoSummary> =

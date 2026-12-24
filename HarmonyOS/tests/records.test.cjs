@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const { upsertRecord, toggleFavorite, resumePosition } = require('../entry/src/main/ets/common/storage/RecordPolicy.ts');
+const a={mediaKey:'a',title:'A',coverUrl:'',episodeKey:'e',position:30,duration:100,updatedAt:1};
+assert.equal(upsertRecord([a],{...a,position:40})[0].position,40);
+assert.equal(upsertRecord([a],a).length,1);
+assert.equal(toggleFavorite([a],a).length,0);
+assert.equal(toggleFavorite([],a).length,1);
+const existing = Array.from({ length: 200 }, (_, i) => ({ ...a, mediaKey: String(i) }));
+const favorites = toggleFavorite(existing, a);
+assert.equal(favorites.length, 201);
+assert.deepEqual(toggleFavorite(favorites, a), existing);
+assert.equal(resumePosition(a,'e'),30);
+assert.equal(resumePosition(a,'other'),0);
+assert.equal(resumePosition({...a,position:100},'e'),0);
+assert.equal(resumePosition(upsertRecord([a], { ...a, position: 0 })[0], 'e'), 0);
+console.log('PASS: history replacement, favorites toggle, episode-specific resume and completed playback');

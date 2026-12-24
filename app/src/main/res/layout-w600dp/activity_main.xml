@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/navigationRailPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:background="@color/surface"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/navigationRailContent"
+            android:layout_width="@dimen/navigation_rail_width"
+            android:layout_height="match_parent"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <com.aiyifan.app.core.ui.FadingNestedScrollView
+                android:id="@+id/navigationRailScroll"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true"
+                android:overScrollMode="ifContentScrolls"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/navigationRailScrollContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/dp_8"
+                    android:paddingTop="@dimen/dp_16"
+                    android:paddingBottom="@dimen/dp_12">
+
+                    <LinearLayout
+                        android:id="@+id/navigationRailBrand"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/dp_16"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:layout_width="@dimen/dp_34"
+                            android:layout_height="@dimen/dp_34"
+                            android:background="@drawable/bg_mine_icon">
+
+                            <View
+                                android:layout_width="@dimen/dp_10"
+                                android:layout_height="@dimen/dp_10"
+                                android:layout_gravity="center"
+                                android:background="@drawable/bg_brand_dot" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp_4"
+                            android:maxLines="1"
+                            android:text="@string/app_name"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/sp_11"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/navigationRail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.aiyifan.app.core.ui.FadingNestedScrollView>
+
+            <ImageButton
+                android:id="@+id/floatingSearchButton"
+                android:layout_width="@dimen/dp_48"
+                android:layout_height="@dimen/dp_48"
+                android:layout_marginTop="@dimen/dp_4"
+                android:layout_marginBottom="@dimen/dp_16"
+                android:background="@drawable/bg_fab_search"
+                android:contentDescription="@string/catalog_search"
+                android:elevation="6dp"
+                android:padding="@dimen/dp_12"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_anime_search"
+                app:tint="@color/fab_ink" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="@dimen/dp_1"
+        android:layout_height="match_parent"
+        android:background="@color/outline" />
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:id="@+id/fragmentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center_horizontal" />
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/bottomTabs"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

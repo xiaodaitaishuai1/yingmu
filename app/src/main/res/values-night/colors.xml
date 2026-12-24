@@ -1,16 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#1D2025</color>
-    <color name="page_bg">#121417</color>
-    <color name="surface">#1D2025</color>
-    <color name="text_primary">#F2F4F7</color>
-    <color name="text_secondary">#AAB2BD</color>
+    <color name="primary">#16181E</color>
+    <color name="page_bg">#0C0D10</color>
+    <color name="surface">#16181E</color>
+    <color name="surface_2">#22252E</color>
+    <color name="text_primary">#F4F5F7</color>
+    <color name="text_secondary">#9CA3AF</color>
     <color name="text_on_accent">#FFFFFF</color>
-    <color name="accent">#FF8D3A</color>
-    <color name="black">#000000</color>
+    <color name="accent">#FF7A1A</color>
+    <color name="accent_text">#FF9447</color>
+    <color name="accent_soft">#29FF7A1A</color>
+    <color name="accent_border_soft">#59FF7A1A</color>
     <color name="white">#FFFFFF</color>
-    <color name="outline">#3A404A</color>
-    <color name="field_bg">#292D34</color>
-    <color name="chip_bg">#2E333C</color>
-    <color name="poster_placeholder">#3A404A</color>
+    <color name="outline">#12FFFFFF</color>
+    <color name="field_bg">#22252E</color>
+    <color name="series_skip_track">#3A3F4B</color>
+    <color name="series_skip_panel_text">@color/text_secondary</color>
+    <color name="chip_bg">#22252E</color>
+    <color name="chip_selected">#29FF7A1A</color>
+    <color name="episode_card_current_bg">#29FF7A1A</color>
+    <color name="poster_placeholder">#1D2028</color>
+    <color name="skeleton_base">#1D2028</color>
+    <color name="skeleton_highlight">#292E3A</color>
+    <color name="destructive_surface">#432827</color>
+    <color name="destructive_text">#EF4444</color>
+    <color name="destructive_action_bg">#EF4444</color>
+    <color name="destructive_fill_deep">#DC2626</color>
+    <color name="destructive_fill_pressed">#B91C1C</color>
+    <color name="destructive_tint_soft">#1FEF4444</color>
+    <color name="destructive_border_soft">#4DEF4444</color>
+    <color name="destructive_border_strong">#61EF4444</color>
+    <color name="download_primary_ink">#FFFFFF</color>
+    <color name="download_queued_text">#F4CB58</color>
+
+    <!-- 深色独立悬浮导航舱：深炭毛玻璃 + 品牌橙柔光激活态 + 实心品牌橙搜索圆钮 -->
+    <color name="dock_bg">#E6181B22</color>
+    <color name="dock_border">#17FFFFFF</color>
+    <color name="dock_ink">#949BA8</color>
+    <color name="dock_active_bg">#38FF7A1A</color>
+    <color name="dock_active_ink">#FF9447</color>
+    <color name="fab_bg">#FF7A1A</color>
+    <color name="fab_ink">#FFFFFF</color>
+    <color name="fab_border">#1FFFFFFF</color>
+
+    <!-- 视频海报角标与首页 3D 焦点轮播遮罩内聚信息层 -->
+    <color name="poster_badge_bg">#C20C0D10</color>
+    <color name="poster_score_ink">#FFA04D</color>
+    <color name="banner_hud_sub">#D1FFFFFF</color>
+    <color name="banner_hud_desc">#B3FFFFFF</color>
+    <color name="banner_score_bg">#8F0C0E14</color>
+    <color name="banner_score_border">#29FFFFFF</color>
+    <color name="banner_score_ink">#FBBF24</color>
+    <color name="banner_card_stroke">#29FFFFFF</color>
+    <color name="banner_title_shadow">#73000000</color>
 </resources>

@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page"
+    android:orientation="vertical">
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/downloadScrollArea"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/downloadAppBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_page"
+            app:elevation="0dp">
+
+            <LinearLayout
+                style="@style/Widget.Aiyifan.PageTopBar"
+                android:clipToPadding="false">
+
+                <TextView
+                    android:id="@+id/pageTitle"
+                    style="@style/Widget.Aiyifan.PageTitle"
+                    android:text="@string/download_action" />
+
+                <LinearLayout
+                    android:id="@+id/sortLibrary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="@dimen/dp_8"
+                    android:background="@drawable/bg_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/dp_12"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginEnd="@dimen/dp_4"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_sort"
+                        app:tint="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/sortLibraryLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="@string/download_sort_time_short"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/sp_12"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/editLibrary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="56dp"
+                    android:paddingHorizontal="@dimen/dp_14"
+                    android:text="@string/download_edit"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/sp_12"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- 编辑态：一键清理已看完剧集横条 -->
+            <include
+                android:id="@+id/cleanWatchedBar"
+                layout="@layout/view_clean_watched_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_content_inset"
+                android:layout_marginTop="@dimen/dp_4"
+                android:layout_marginBottom="@dimen/dp_6" />
+
+            <!-- 紧凑可点击「下载任务」入口卡（队列为空时隐藏，非空时展示进度或暂停/失败状态） -->
+            <LinearLayout
+                android:id="@+id/queueEntry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_content_inset"
+                android:layout_marginTop="@dimen/dp_4"
+                android:layout_marginBottom="@dimen/dp_6"
+                android:background="@drawable/bg_surface"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="68dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/dp_14"
+                android:paddingVertical="@dimen/card_pad"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_mine_icon"
+                    android:importantForAccessibility="no"
+                    android:padding="@dimen/dp_8"
+                    android:src="@drawable/ic_download"
+                    app:tint="@color/accent_text" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/dp_12"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:id="@+id/queueHeaderRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <androidx.constraintlayout.helper.widget.Flow
+                            android:id="@+id/queueBadgeFlow"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/dp_6"
+                            app:constraint_referenced_ids="queueTitleText,queueStatusBadge,queueFailedBadge"
+                            app:flow_horizontalAlign="start"
+                            app:flow_horizontalBias="0"
+                            app:flow_horizontalGap="@dimen/dp_6"
+                            app:flow_horizontalStyle="packed"
+                            app:flow_verticalAlign="center"
+                            app:flow_verticalGap="@dimen/dp_4"
+                            app:flow_wrapMode="chain"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toStartOf="@id/queueMeta"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_goneMarginEnd="@dimen/dp_0" />
+
+                        <TextView
+                            android:id="@+id/queueTitleText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:importantForAccessibility="no"
+                            android:maxLines="1"
+                            android:text="@string/download_queue_title"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/sp_14"
+                            android:textStyle="bold"
+                            app:layout_constrainedWidth="true" />
+
+                        <TextView
+                            android:id="@+id/queueStatusBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_mine_icon"
+                            android:ellipsize="end"
+                            android:importantForAccessibility="no"
+                            android:maxLines="1"
+                            android:paddingHorizontal="@dimen/dp_7"
+                            android:paddingVertical="@dimen/dp_2"
+                            android:textColor="@color/accent_text"
+                            android:textSize="@dimen/sp_10"
+                            android:textStyle="bold"
+                            app:layout_constrainedWidth="true" />
+
+                        <TextView
+                            android:id="@+id/queueFailedBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_queue_badge_failed"
+                            android:ellipsize="end"
+                            android:importantForAccessibility="no"
+                            android:maxLines="1"
+                            android:paddingHorizontal="@dimen/dp_7"
+                            android:paddingVertical="@dimen/dp_2"
+                            android:textColor="@color/destructive_text"
+                            android:textSize="@dimen/sp_10"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            app:layout_constrainedWidth="true" />
+
+                        <TextView
+                            android:id="@+id/queueMeta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:importantForAccessibility="no"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="@dimen/sp_11"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="@id/queueBadgeFlow"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/queueBadgeFlow" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <FrameLayout
+                        android:id="@+id/queueSlotViewport"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/dp_4"
+                        android:clipChildren="true"
+                        android:clipToPadding="true">
+
+                        <include
+                            android:id="@+id/queueSlotPrimary"
+                            layout="@layout/view_download_queue_slot" />
+
+                        <include
+                            android:id="@+id/queueSlotSecondary"
+                            layout="@layout/view_download_queue_slot" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/dp_20"
+                    android:layout_height="@dimen/dp_20"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <LinearLayout
+                android:id="@+id/libraryHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_content_inset"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="@dimen/gap_lg"
+                android:paddingBottom="@dimen/gap_sm"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/download_library_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/sp_15"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/filmCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/sp_12" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginHorizontal="@dimen/page_content_inset"
+                android:layout_weight="1">
+
+                <com.aiyifan.app.core.ui.FadingVerticalRecyclerView
+                    android:id="@+id/films"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:overScrollMode="ifContentScrolls"
+                    android:paddingBottom="@dimen/floating_dock_clearance" />
+
+                <com.aiyifan.app.core.ui.FadingNestedScrollView
+                    android:id="@+id/emptyScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fillViewport="true"
+                    android:overScrollMode="ifContentScrolls"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/emptyState"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingBottom="@dimen/floating_dock_clearance">
+
+                        <ImageView
+                            android:layout_width="@dimen/dp_48"
+                            android:layout_height="@dimen/dp_48"
+                            android:background="@drawable/bg_mine_icon"
+                            android:importantForAccessibility="no"
+                            android:padding="@dimen/dp_12"
+                            android:src="@drawable/ic_download"
+                            app:tint="@color/accent_text" />
+
+                        <TextView
+                            android:id="@+id/emptyMessage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp_12"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/sp_15"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/browseHome"
+                            style="@style/Widget.Aiyifan.BrandActionButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp_12"
+                            android:paddingHorizontal="@dimen/dp_20"
+                            android:text="@string/download_browse_home" />
+                    </LinearLayout>
+                </com.aiyifan.app.core.ui.FadingNestedScrollView>
+            </FrameLayout>
+        </LinearLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <include
+        android:id="@+id/editActions"
+        layout="@layout/download_edit_actions" />
+</LinearLayout>

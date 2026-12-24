@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="8dp"
+    android:insetBottom="8dp">
+    <selector>
+        <item android:state_selected="true">
+            <shape>
+                <corners android:radius="@dimen/radius_pill" />
+                <solid android:color="@color/accent" />
+            </shape>
+        </item>
+        <item>
+            <shape>
+                <corners android:radius="@dimen/radius_pill" />
+                <solid android:color="@android:color/transparent" />
+            </shape>
+        </item>
+    </selector>
+</inset>

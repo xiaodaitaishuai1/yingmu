@@ -2,6 +2,7 @@ package com.aiyifan.app.core.ui
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.edit
 
 class ThemePreferenceStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(
@@ -16,7 +17,7 @@ class ThemePreferenceStore(context: Context) {
     }
 
     fun select(mode: ThemeMode) {
-        preferences.edit().putString(KEY_THEME_MODE, mode.storageValue).apply()
+        preferences.edit { putString(KEY_THEME_MODE, mode.storageValue) }
         AppCompatDelegate.setDefaultNightMode(mode.nightMode)
     }
 

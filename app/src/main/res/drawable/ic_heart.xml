@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 收藏按钮的描边爱心。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/dp_16" android:height="@dimen/dp_16"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@android:color/transparent"
+        android:pathData="M12,20.3l-1.45,-1.32C5.4,14.36 2,11.28 2,7.5 2,4.42 4.42,2 7.5,2c1.74,0 3.41,0.81 4.5,2.09C13.09,2.81 14.76,2 16.5,2 19.58,2 22,4.42 22,7.5c0,3.78 -3.4,6.86 -8.55,11.54L12,20.3z"
+        android:strokeColor="#FFFFFFFF" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:strokeWidth="1.9" />
+</vector>

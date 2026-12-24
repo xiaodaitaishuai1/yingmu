@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View android:layout_width="38dp" android:layout_height="@dimen/dp_4"
+        android:layout_gravity="center_horizontal" android:layout_marginTop="10dp"
+        android:background="@drawable/bg_sheet_handle" android:importantForAccessibility="no" />
+
+    <LinearLayout android:id="@+id/sheetHeader" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="20dp" android:paddingEnd="8dp" android:paddingTop="12dp"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/sheetTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/download_select_episodes" android:textColor="@color/text_primary"
+                android:textSize="@dimen/sp_20" android:textStyle="bold" />
+            <TextView android:id="@+id/videoTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textColor="@color/text_secondary"
+                android:textSize="@dimen/sp_13" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <ImageButton android:id="@+id/closeButton" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_close"
+            android:padding="14dp" android:contentDescription="@string/download_sheet_close" app:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_1"
+        android:layout_marginTop="@dimen/dp_6"
+        android:background="@color/outline"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/animeDownloadSourceBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_anime_source_summary"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="6dp"
+        android:visibility="gone">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/animeDownloadSourceSpinner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/accent"
+            app:indicatorSize="18dp"
+            app:trackThickness="2dp" />
+
+        <ImageView
+            android:id="@+id/animeDownloadSourceIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_anime_playback_site" />
+
+        <TextView
+            android:id="@+id/animeDownloadSourceLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/sp_13"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/animeDownloadSwitchButton"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="56dp"
+            android:text="@string/anime_download_switch_source"
+            android:textAllCaps="false"
+            android:textColor="@color/accent_text"
+            android:textSize="@dimen/sp_13"
+            app:icon="@drawable/ic_swap_horiz"
+            app:iconGravity="end"
+            app:iconSize="16dp"
+            app:iconTint="@color/accent_text" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/selectionToolbar" android:layout_width="match_parent" android:layout_height="48dp"
+        android:paddingStart="20dp" android:paddingEnd="12dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:id="@+id/episodeCount" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_13" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/selectAllButton"
+            style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:minWidth="64dp" android:text="@string/download_select_all"
+            android:textColor="@color/accent_text" android:textSize="@dimen/sp_14" />
+    </LinearLayout>
+
+    <FrameLayout android:id="@+id/sheetBody" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
+        <com.aiyifan.app.core.ui.FadingVerticalRecyclerView android:id="@+id/episodes" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:paddingHorizontal="16dp"
+            android:paddingBottom="12dp" android:clipToPadding="false" />
+
+        <com.aiyifan.app.core.ui.FadingNestedScrollView
+            android:id="@+id/animeSourcePickerScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/animeSourcePickerContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="12dp" />
+        </com.aiyifan.app.core.ui.FadingNestedScrollView>
+
+        <com.aiyifan.app.core.ui.FadingNestedScrollView android:id="@+id/statusScroll" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:visibility="gone" android:fillViewport="true">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingVertical="12dp">
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/preparationProgress"
+                    style="@style/Widget.Aiyifan.LinearProgress"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:indeterminate="true" />
+
+                <TextView android:id="@+id/statusTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary" android:textSize="@dimen/sp_16"
+                    android:textStyle="bold" android:accessibilityLiveRegion="polite" />
+
+                <!-- 结果态计数：三个并列数字，先给结论再看明细 -->
+                <LinearLayout android:id="@+id/resultCounts" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:orientation="horizontal" android:visibility="gone">
+
+                    <TextView android:id="@+id/countAddedLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12" />
+
+                    <TextView android:id="@+id/countFailedLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12" />
+
+                    <TextView android:id="@+id/countExistingLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12" />
+                </LinearLayout>
+
+                <TextView android:id="@+id/statusMessage" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:lineSpacingExtra="5dp" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_13" />
+
+                <!-- 结果态明细：按「已加入队列 / 未添加」分组，由代码逐行 inflate -->
+                <LinearLayout android:id="@+id/resultList" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:orientation="vertical" android:visibility="gone" />
+            </LinearLayout>
+        </com.aiyifan.app.core.ui.FadingNestedScrollView>
+    </FrameLayout>
+
+    <View android:id="@+id/footerDivider" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/outline" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="14dp" android:paddingBottom="12dp">
+        <TextView android:id="@+id/selectionSummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/text_primary" android:textSize="@dimen/sp_14" android:accessibilityLiveRegion="polite" />
+        <TextView android:id="@+id/networkHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_12" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/primaryButton"
+            style="@style/Widget.Aiyifan.ActionButton"
+            android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="10dp"
+            android:insetTop="2dp" android:insetBottom="2dp" android:text="@string/download_start"
+            android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/download_button_text"
+            app:backgroundTint="@color/download_button_background" app:elevation="0dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/secondaryButton"
+            style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="match_parent"
+            android:layout_height="48dp" android:text="@android:string/ok" android:textColor="@color/text_secondary"
+            android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/wifiOnlyButton"
+            style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="match_parent"
+            android:layout_height="48dp" android:text="@string/download_data_wifi" android:textAllCaps="false"
+            android:textColor="@color/text_primary" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

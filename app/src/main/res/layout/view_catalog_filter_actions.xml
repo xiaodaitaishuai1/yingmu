@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingTop="@dimen/dp_8" android:orientation="horizontal">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/resetFilters" style="@style/Widget.Aiyifan.OutlinedActionButton"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:text="@string/catalog_reset" android:textColor="@color/text_primary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/applyFilters" style="@style/Widget.Aiyifan.BrandActionButton"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2"
+        android:layout_marginStart="@dimen/dp_8" android:text="@string/catalog_apply" />
+</LinearLayout>

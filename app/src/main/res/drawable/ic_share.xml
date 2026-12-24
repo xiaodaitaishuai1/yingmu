@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 分享：Material Icons share。描边，与收藏同一套笔画。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/dp_16" android:height="@dimen/dp_16"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@android:color/transparent" android:pathData="M12,15V4m0,0L8,8m4,-4l4,4"
+        android:strokeColor="#FFFFFFFF" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:strokeWidth="1.9" />
+    <path android:fillColor="@android:color/transparent" android:pathData="M5,13v6a1,1 0,0 0,1,1h12a1,1 0,0 0,1,-1v-6"
+        android:strokeColor="#FFFFFFFF" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:strokeWidth="1.9" />
+</vector>

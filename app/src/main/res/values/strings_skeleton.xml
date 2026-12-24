@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_loading">正在加载分类…</string>
+    <string name="search_results_loading">正在搜索…</string>
+    <string name="anime_loading_trending">正在加载热门番剧…</string>
+    <string name="anime_loading_recommendations">正在加载番剧推荐…</string>
+</resources>

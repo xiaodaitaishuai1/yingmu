@@ -1,0 +1,25 @@
+{
+  "color": [
+    { "name": "start_window_background", "value": "#F3F2F0" },
+    { "name": "page_bg", "value": "#F3F2F0" },
+    { "name": "surface", "value": "#FFFFFF" },
+    { "name": "surface_2", "value": "#E7E5E2" },
+    { "name": "outline", "value": "#1418181B" },
+    { "name": "text_primary", "value": "#18181B" },
+    { "name": "text_secondary", "value": "#6B7280" },
+    { "name": "accent", "value": "#FF7A1A" },
+    { "name": "accent_text", "value": "#D45800" },
+    { "name": "accent_soft", "value": "#1FFF7A1A" },
+    { "name": "skeleton_base", "value": "#E6E4E0" },
+    { "name": "skeleton_highlight", "value": "#F5F4F2" },
+    { "name": "dock_bg", "value": "#E6FFFFFF" },
+    { "name": "dock_outline", "value": "#1418181B" },
+    { "name": "dock_active_bg", "value": "#FF7A1A" },
+    { "name": "dock_active_fg", "value": "#FFFFFF" },
+    { "name": "dock_inactive", "value": "#6B7280" },
+    { "name": "dock_search_bg", "value": "#F0FFFFFF" },
+    { "name": "dock_search_fg", "value": "#FF7A1A" },
+    { "name": "dock_search_outline", "value": "#42FF7A1A" },
+    { "name": "danger", "value": "#EF4444" }
+  ]
+}

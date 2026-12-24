@@ -1,24 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_page" android:orientation="vertical">
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:background="@color/surface" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_12">
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/homeAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_page"
+        app:elevation="0dp">
 
-        <TextView android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_44" android:gravity="center" android:text="@string/hardcoded_text_033" android:textColor="@color/accent" android:textSize="@dimen/sp_22" android:textStyle="bold" />
+        <LinearLayout
+            style="@style/Widget.Aiyifan.PageTopBar.Catalog"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
 
-        <TextView android:id="@+id/searchBox" android:layout_width="@dimen/dp_0" android:layout_height="@dimen/dp_34" android:layout_marginStart="@dimen/dp_8" android:layout_weight="1" android:background="@drawable/bg_search" android:gravity="center_vertical" android:paddingStart="@dimen/dp_14" android:text="@string/hardcoded_text_034" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_14" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <Button android:id="@+id/vpnQuickConnectButton" android:layout_width="wrap_content" android:layout_height="@dimen/dp_34" android:layout_marginStart="@dimen/dp_4" android:background="@drawable/bg_button_outline" android:gravity="center" android:minWidth="@dimen/dp_0" android:paddingStart="@dimen/dp_8" android:paddingEnd="@dimen/dp_8" android:text="@string/home_vpn_connect" android:textColor="@color/accent" android:textSize="@dimen/sp_12" android:visibility="gone" />
+                <View
+                    android:layout_width="@dimen/dp_10"
+                    android:layout_height="@dimen/dp_10"
+                    android:layout_marginEnd="@dimen/gap_sm"
+                    android:background="@drawable/bg_brand_dot" />
 
-        <TextView android:id="@+id/historyButton" android:layout_width="@dimen/dp_52" android:layout_height="match_parent" android:gravity="center" android:text="@string/hardcoded_text_035" android:textColor="@color/text_primary" android:textSize="@dimen/sp_13" />
-    </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/sp_20"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
-    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:background="@color/surface" android:overScrollMode="never" android:scrollbars="none">
+            <include
+                android:id="@+id/homeCatalogActions"
+                layout="@layout/catalog_toolbar_actions" />
+        </LinearLayout>
 
-        <LinearLayout android:id="@+id/categoryContainer" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_12" />
-    </HorizontalScrollView>
+        <LinearLayout
+            android:id="@+id/homeCategoryRow"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dp_48"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="@dimen/dp_8"
+            android:visibility="gone"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/homeRefresh" android:layout_width="match_parent" android:layout_height="@dimen/dp_0" android:layout_weight="1">
+            <com.aiyifan.app.core.ui.FadingHorizontalScrollView
+                android:id="@+id/categoryScroll"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/dp_48"
+                android:layout_weight="1"
+                android:overScrollMode="never"
+                android:scrollbars="none">
 
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/videoRecycler" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="@dimen/dp_12" />
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:paddingStart="@dimen/page_content_inset"
+                    android:paddingEnd="@dimen/dp_8">
+
+                    <LinearLayout
+                        android:id="@+id/categoryContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
+
+                    <include
+                        android:id="@+id/homeCategorySkeleton"
+                        layout="@layout/view_category_skeleton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+            </com.aiyifan.app.core.ui.FadingHorizontalScrollView>
+
+            <ImageButton
+                android:id="@+id/navigationButton"
+                style="@style/Widget.Aiyifan.CatalogIcon"
+                android:contentDescription="@string/navigation_open"
+                android:src="@drawable/ic_grid"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/homeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <com.aiyifan.app.core.ui.PosterGridView
+            android:id="@+id/videoRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/dp_11"
+            android:paddingTop="@dimen/dp_4"
+            android:paddingEnd="@dimen/dp_11"
+            android:paddingBottom="@dimen/floating_dock_clearance" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-</LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/homeFullStatusContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <include
+            android:id="@+id/homeFullNotice"
+            layout="@layout/view_content_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center" />
+    </FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,45 +1,354 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_page" android:orientation="vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page"
+    android:orientation="vertical">
 
-    <LinearLayout android:id="@+id/topBar" android:layout_width="match_parent" android:layout_height="@dimen/dp_56" android:background="@color/surface" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="@dimen/dp_8" android:paddingEnd="@dimen/dp_12">
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_56"
+        android:background="@color/page_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/dp_8"
+        android:paddingEnd="@dimen/page_content_inset">
 
-        <ImageButton android:id="@+id/backButton" android:layout_width="@dimen/dp_48" android:layout_height="match_parent" android:background="@android:color/transparent" android:contentDescription="@string/hardcoded_text_001" android:gravity="center" android:padding="@dimen/dp_12" android:src="@drawable/ic_back" />
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="@dimen/dp_48"
+            android:layout_height="@dimen/dp_48"
+            android:background="@drawable/bg_circle_surface_btn"
+            android:contentDescription="@string/hardcoded_text_001"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_back"
+            app:tint="@color/text_primary" />
 
-        <EditText android:id="@+id/searchEdit" android:layout_width="@dimen/dp_0" android:layout_height="@dimen/dp_36" android:layout_weight="1" android:background="@drawable/bg_search" android:hint="@string/hardcoded_text_015" android:imeOptions="actionSearch" android:inputType="text" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_12" android:singleLine="true" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:textSize="@dimen/sp_14" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="@dimen/dp_4"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/dp_12"
+            android:paddingEnd="@dimen/dp_10">
 
-        <TextView android:id="@+id/searchButton" android:layout_width="@dimen/dp_54" android:layout_height="match_parent" android:gravity="center" android:text="@string/hardcoded_text_016" android:textColor="@color/text_primary" android:textSize="@dimen/sp_16" />
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_anime_search"
+                app:tint="@color/text_secondary" />
+
+            <EditText
+                android:id="@+id/searchEdit"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/dp_8"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/search_input_hint"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="@dimen/sp_13" />
+
+            <TextView
+                android:id="@+id/clearQueryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/dp_6"
+                android:text="@string/search_clear_input"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/sp_12"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_0" android:layout_weight="1">
+    <com.aiyifan.app.core.ui.FadingHorizontalScrollView
+        android:id="@+id/scopeScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/page_content_inset"
+        android:paddingTop="@dimen/dp_2"
+        android:paddingEnd="@dimen/page_content_inset"
+        android:paddingBottom="@dimen/dp_6"
+        android:scrollbars="none">
 
-        <ScrollView android:id="@+id/initialScroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout
+            android:id="@+id/scopeContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </com.aiyifan.app.core.ui.FadingHorizontalScrollView>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/dp_16">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_44" android:gravity="center_vertical" android:orientation="horizontal">
+        <com.aiyifan.app.core.ui.FadingNestedScrollView
+            android:id="@+id/initialScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:paddingBottom="@dimen/dp_24"
+            android:scrollbars="none">
 
-                    <TextView android:layout_width="@dimen/dp_0" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/hardcoded_text_017" android:textColor="@color/text_primary" android:textSize="@dimen/sp_17" android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-                    <TextView android:id="@+id/clearHistoryButton" android:layout_width="wrap_content" android:layout_height="@dimen/dp_44" android:gravity="center" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_12" android:text="@string/hardcoded_text_018" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_13" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/page_content_inset"
+                    android:paddingTop="@dimen/dp_8"
+                    android:paddingEnd="@dimen/page_content_inset"
+                    android:paddingBottom="@dimen/dp_8">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/hardcoded_text_017"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/sp_15"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/clearHistoryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="@dimen/dp_8"
+                        android:text="@string/hardcoded_text_018"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/sp_12" />
                 </LinearLayout>
 
-                <com.aiyifan.app.core.ui.KeywordFlowLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/historyContainer" />
+                <com.aiyifan.app.core.ui.FadingHorizontalScrollView
+                    android:id="@+id/historyScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:paddingStart="@dimen/page_content_inset"
+                    android:paddingEnd="@dimen/page_content_inset"
+                    android:paddingBottom="@dimen/dp_6"
+                    android:scrollbars="none">
 
-                <TextView android:id="@+id/expandHistoryButton" android:layout_width="wrap_content" android:layout_height="@dimen/dp_36" android:gravity="center_vertical" android:text="@string/hardcoded_text_019" android:textColor="@color/accent" android:textSize="@dimen/sp_13" android:visibility="gone" />
+                    <LinearLayout
+                        android:id="@+id/historyContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
+                </com.aiyifan.app.core.ui.FadingHorizontalScrollView>
 
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_20" android:text="@string/hardcoded_text_020" android:textColor="@color/text_primary" android:textSize="@dimen/sp_17" android:textStyle="bold" />
+                <LinearLayout
+                    android:id="@+id/guessSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/dp_12"
+                    android:orientation="vertical">
 
-                <com.aiyifan.app.core.ui.KeywordFlowLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" android:id="@+id/hotContainer" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/page_content_inset"
+                        android:paddingEnd="@dimen/page_content_inset"
+                        android:paddingBottom="@dimen/dp_10">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/search_guess_title"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/sp_15"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/guessCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="@dimen/sp_12" />
+                    </LinearLayout>
+
+                    <com.aiyifan.app.core.ui.SkeletonLayout
+                        android:id="@+id/guessSkeleton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="noHideDescendants"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="@dimen/page_content_inset"
+                        android:visibility="gone" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/guessRecycler"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipToPadding="false"
+                        android:nestedScrollingEnabled="false"
+                        android:paddingHorizontal="@dimen/page_content_inset" />
+                </LinearLayout>
             </LinearLayout>
-        </ScrollView>
+        </com.aiyifan.app.core.ui.FadingNestedScrollView>
 
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/suggestionRecycler" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+        <com.aiyifan.app.core.ui.FadingVerticalRecyclerView
+            android:id="@+id/suggestionRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 
-        <FrameLayout android:id="@+id/resultsContainer" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
+        <LinearLayout
+            android:id="@+id/resultsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-            <androidx.recyclerview.widget.RecyclerView android:id="@+id/resultRecycler" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="@dimen/dp_12" />
+            <LinearLayout
+                android:id="@+id/resultsHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/page_content_inset"
+                android:paddingTop="@dimen/dp_8"
+                android:paddingEnd="@dimen/page_content_inset"
+                android:paddingBottom="@dimen/dp_8"
+                android:visibility="gone">
 
-            <TextView android:id="@+id/searchStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:padding="@dimen/dp_16" android:textColor="@color/text_secondary" android:textSize="@dimen/sp_13" />
-        </FrameLayout>
+                <TextView
+                    android:id="@+id/resultsTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/sp_15"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/resultsCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/dp_8"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/sp_12" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <com.aiyifan.app.core.ui.FadingVerticalRecyclerView
+                    android:id="@+id/resultRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingStart="@dimen/page_content_inset"
+                    android:paddingTop="@dimen/dp_4"
+                    android:paddingEnd="@dimen/page_content_inset"
+                    android:paddingBottom="@dimen/dp_24" />
+
+                <com.aiyifan.app.core.ui.SkeletonLayout
+                    android:id="@+id/searchSkeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:accessibilityLiveRegion="polite"
+                    android:contentDescription="@string/search_results_loading"
+                    android:importantForAccessibility="yes"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/page_content_inset"
+                    android:paddingTop="@dimen/dp_8"
+                    android:paddingEnd="@dimen/page_content_inset"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/searchStatus"
+                    layout="@layout/view_content_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center" />
+
+                <LinearLayout
+                    android:id="@+id/searchEmptyView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/dp_32"
+                    android:paddingVertical="@dimen/dp_24"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="@dimen/dp_48"
+                        android:layout_height="@dimen/dp_48"
+                        android:background="@drawable/bg_mine_icon"
+                        android:importantForAccessibility="no"
+                        android:padding="@dimen/dp_12"
+                        android:src="@drawable/ic_anime_search"
+                        app:tint="@color/accent_text" />
+
+                    <TextView
+                        android:id="@+id/searchEmptyTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/dp_12"
+                        android:gravity="center"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/sp_15"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/searchEmptyDesc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/dp_6"
+                        android:gravity="center"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/search_empty_desc"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/sp_12" />
+
+                    <TextView
+                        android:id="@+id/searchEmptyAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="@dimen/dp_16"
+                        android:background="@drawable/bg_accent_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingHorizontal="@dimen/dp_20"
+                        android:textColor="@color/text_on_accent"
+                        android:textSize="@dimen/sp_13"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
     </FrameLayout>
 </LinearLayout>

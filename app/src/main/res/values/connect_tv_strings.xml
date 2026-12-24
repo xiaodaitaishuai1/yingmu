@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_link_title">连接电视</string>
+    <string name="tv_link_start">扫码连接</string>
+    <string name="tv_link_stop">停止扫码</string>
+    <string name="tv_link_photo">从相册识别二维码</string>
+    <string name="tv_link_sync">立即同步</string>
+    <string name="tv_link_remove">解除绑定</string>
+    <string name="tv_link_remove_title">解除与电视的绑定？</string>
+    <string name="tv_link_remove_message">本机将停止同步，已同步的收藏和观看记录会保留。如果电视不在线，请在电视上也解除绑定。</string>
+    <string name="tv_link_confirm">确认配对</string>
+    <string name="tv_link_scope">配对后，手机与电视会合并影视收藏和单集观看进度。在任一端取消收藏或删除记录，另一端也会同步删除。</string>
+    <string name="tv_link_help">让手机与电视连接同一局域网，在影幕 TV 的「设置」中打开配对二维码。</string>
+    <string name="tv_link_paired">在同一局域网内打开两端应用，即可自动同步影视收藏和观看进度。</string>
+    <string name="tv_link_scan_help">将电视上的配对二维码对准取景框</string>
+    <string name="tv_link_status_scanning">正在扫码</string>
+    <string name="tv_link_reading">正在识别图片…</string>
+    <string name="tv_link_invalid">未识别到影幕 TV 配对码，请重新扫描或选择清晰的二维码图片</string>
+    <string name="tv_link_no_camera">无法打开相机，请检查相机权限或从相册选择二维码</string>
+    <string name="tv_link_no_gallery">无法打开相册，请使用扫码连接</string>
+</resources>

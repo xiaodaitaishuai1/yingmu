@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  选集轨卡片：集号在上、剧名在下。
+
+  宽度随内容自适应，但有上下限（见 dimens 里的 episode_card_min_width / max_width）：
+  - 下限保证「第 12 集」这类纯序号仍是一个合格的触控目标；
+  - 上限让长标题在合理处截断，而不是把一张卡撑到半屏。
+  剧名只有一行，超长用省略号——两行会让每张卡高度不齐，轨道就失去横向扫读的节奏。
+-->
+<com.aiyifan.app.core.ui.BoundedWidthLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/episode_card_height"
+    android:layout_marginEnd="@dimen/episode_card_gap"
+    android:background="@drawable/bg_episode_card"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/dp_12">
+    <!--
+      宽度上限不写 maxWidth：android:maxWidth 只对 TextView / ImageView 生效，
+      放在 LinearLayout 上会被忽略，卡片就会随长标题一路撑到 282dp。
+      上下限由 BoundedWidthLinearLayout 实测后夹住（episode_card_min_width / max_width），
+      上限按轨道可用宽折算成「一屏约 2.5 个」，平板不把卡片拉宽。
+    -->
+
+    <!--
+      子 TextView 一律 wrap_content，不用 match_parent：
+      父级是 wrap_content + maxWidth，match_parent 在这里会先塌成 0 再被撑开，
+      卡片宽度就成了「最小宽 / 内容宽」之间跳——同一集看起来一会儿宽一会儿窄。
+      wrap_content 让宽度唯一由内容决定，maxWidth 再封顶。
+    -->
+    <TextView
+        android:id="@+id/episodeNumber"
+        android:drawablePadding="@dimen/dp_5" android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/sp_13" />
+
+    <TextView
+        android:id="@+id/episodeTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp_2"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/sp_11"
+        android:visibility="gone" />
+</com.aiyifan.app.core.ui.BoundedWidthLinearLayout>

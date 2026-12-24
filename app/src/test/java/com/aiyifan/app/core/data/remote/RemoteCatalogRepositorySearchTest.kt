@@ -3,6 +3,7 @@ package com.aiyifan.app.core.data.remote
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RemoteCatalogRepositorySearchTest {
@@ -54,9 +55,28 @@ class RemoteCatalogRepositorySearchTest {
     }
 
     @Test
-    fun `search falls back to home catalog when remote search returns business error`() = runBlocking {
+    fun `remote results are reused for two minutes per trimmed keyword`() = runBlocking {
+        var now = 100L
+        val requested = mutableListOf<String>()
+        val repository = repository(clock = { now }) { query ->
+            requested += query
+            val mediaKey = "$query-${requested.size}"
+            HttpResponse(200, """{"data":[{"mediaKey":"$mediaKey","title":"标题"}]}""")
+        }
+
+        assertEquals("迷城-1", repository.searchVideos(" 迷城 ").single().mediaKey)
+        now += 119_999
+        assertEquals("迷城-1", repository.searchVideos("迷城").single().mediaKey)
+        assertEquals("电影-2", repository.searchVideos("电影").single().mediaKey)
+        now++
+        assertEquals("迷城-3", repository.searchVideos("迷城").single().mediaKey)
+        assertEquals(listOf("迷城", "电影", "迷城"), requested)
+    }
+
+    @Test
+    fun `search uses real cached home catalog when remote search returns business error`() = runBlocking {
+        var attempts = 0
         val repository = repository(
-            searchResponse = """{"ret":202,"data":null}""",
             homeResponse = """
                 {
                   "ret": 200,
@@ -79,11 +99,18 @@ class RemoteCatalogRepositorySearchTest {
                   }
                 }
             """.trimIndent(),
-        )
+        ) {
+            if (++attempts == 1) HttpResponse(200, """{"ret":202,"data":null}""")
+            else HttpResponse(200, """{"data":[{"mediaKey":"remote-movie","title":"远程影片"}]}""")
+        }
 
+        repository.getHotVideos()
         val results = repository.searchVideos("电影")
 
         assertEquals(listOf("catalog-movie"), results.map { it.mediaKey })
+        assertEquals("remote-movie", repository.searchVideos("电影").single().mediaKey)
+        assertEquals("remote-movie", repository.searchVideos("电影").single().mediaKey)
+        assertEquals(2, attempts)
     }
 
     @Test
@@ -160,45 +187,39 @@ class RemoteCatalogRepositorySearchTest {
     }
 
     @Test
-    fun `search falls back to mock catalog when home catalog is unavailable`() = runBlocking {
+    fun `search reports failure when no real cached matches exist`() = runBlocking {
         val repository = repository(searchResponse = """{"ret":202,"data":null}""")
 
-        val results = repository.searchVideos("迷城")
-
-        assertEquals(listOf("movie-mc"), results.map { it.mediaKey })
+        assertTrue(runCatching { repository.searchVideos("迷城") }.isFailure)
     }
 
     private fun repository(
         searchResponse: String,
         homeResponse: String? = null,
+    ): RemoteCatalogRepository = repository(homeResponse) { HttpResponse(200, searchResponse) }
+
+    private fun repository(
+        homeResponse: String? = null,
+        clock: () -> Long = System::currentTimeMillis,
+        search: suspend (String) -> HttpResponse,
     ): RemoteCatalogRepository {
-        val responses = buildMap {
-            put(CONFIG_URL, HttpResponse(200, """{"api":"$BASE_URL"}"""))
-            put("电影", HttpResponse(200, searchResponse))
-            put("远程", HttpResponse(200, searchResponse))
-            put("字段", HttpResponse(200, searchResponse))
-            put("迷城", HttpResponse(200, searchResponse))
-            homeResponse?.let { put(HOME_URL, HttpResponse(200, it)) }
+        val fetcher = object : HttpFetcher {
+            override suspend fun get(url: String): HttpResponse = when (url) {
+                CONFIG_URL -> HttpResponse(200, """{"api":"$BASE_URL"}""")
+                HOME_URL -> homeResponse?.let { HttpResponse(200, it) } ?: HttpResponse(404, "")
+                else -> HttpResponse(404, "")
+            }
+
+            override suspend fun postForm(url: String, params: Map<String, String>): HttpResponse {
+                assertEquals("$BASE_URL/api/List/GetTitleGetData", url)
+                return search(params.getValue("SearchCriteria"))
+            }
         }
-        val fetcher = FakeHttpFetcher(responses)
         return RemoteCatalogRepository(
             configResolver = RemoteConfigResolver(fetcher),
             fetcher = fetcher,
+            clock = clock,
         )
-    }
-
-    private class FakeHttpFetcher(
-        private val responses: Map<String, HttpResponse>,
-    ) : HttpFetcher {
-        override suspend fun get(url: String): HttpResponse =
-            responses[url] ?: HttpResponse(404, "")
-
-        override suspend fun postForm(url: String, params: Map<String, String>): HttpResponse =
-            if (url == "$BASE_URL/api/List/GetTitleGetData") {
-                responses[params["SearchCriteria"]] ?: HttpResponse(404, "")
-            } else {
-                HttpResponse(404, "")
-            }
     }
 
     private companion object {

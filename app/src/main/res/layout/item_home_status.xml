@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <com.aiyifan.app.core.ui.SkeletonLayout
+        android:id="@+id/homeFeedSkeleton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:contentDescription="@string/home_status_loading"
+        android:importantForAccessibility="yes"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <com.aiyifan.app.core.ui.PosterGridView
+            android:id="@+id/homeSkeletonGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="noHideDescendants" />
+    </com.aiyifan.app.core.ui.SkeletonLayout>
+
+    <FrameLayout android:id="@+id/statusContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="240dp">
+        <include
+            android:id="@+id/homeNotice"
+            layout="@layout/view_content_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center" />
+    </FrameLayout>
+</FrameLayout>

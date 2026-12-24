@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="page_content_inset">24dp</dimen>
+    <dimen name="poster_grid_inset">24dp</dimen>
+    <dimen name="gap_md">14dp</dimen>
+    <dimen name="gap_lg">16dp</dimen>
+    <dimen name="card_pad">14dp</dimen>
+    <dimen name="floating_dock_clearance">28dp</dimen>
+    <dimen name="vertical_fade_bottom_root">24dp</dimen>
+    <dimen name="continue_card_width">196dp</dimen>
+    <dimen name="related_series_card_width">124dp</dimen>
+    <dimen name="mine_header_height">224dp</dimen>
+    <dimen name="home_banner_stage_height">280dp</dimen>
+    <dimen name="home_banner_card_radius">22dp</dimen>
+    <dimen name="home_banner_scrim_pad_h">18dp</dimen>
+    <dimen name="home_banner_scrim_pad_top">14dp</dimen>
+    <dimen name="home_banner_scrim_pad_bottom">16dp</dimen>
+    <dimen name="home_banner_title_size">21sp</dimen>
+    <dimen name="home_banner_subtitle_size">12.5sp</dimen>
+    <dimen name="navigation_rail_width">84dp</dimen>
+    <dimen name="content_max_width">1280dp</dimen>
+</resources>

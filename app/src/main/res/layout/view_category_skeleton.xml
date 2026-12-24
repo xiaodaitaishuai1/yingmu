@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.aiyifan.app.core.ui.SkeletonLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content" android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical" android:visibility="gone"
+    android:accessibilityLiveRegion="polite" android:importantForAccessibility="yes"
+    android:contentDescription="@string/category_loading">
+    <View android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_20"
+        android:background="@drawable/bg_loading_block" />
+    <View android:layout_width="@dimen/dp_52" android:layout_height="@dimen/dp_20"
+        android:layout_marginStart="@dimen/dp_4" android:background="@drawable/bg_loading_block" />
+    <View android:layout_width="@dimen/dp_44" android:layout_height="@dimen/dp_20"
+        android:layout_marginStart="@dimen/dp_4" android:background="@drawable/bg_loading_block" />
+    <View android:layout_width="@dimen/dp_56" android:layout_height="@dimen/dp_20"
+        android:layout_marginStart="@dimen/dp_4" android:background="@drawable/bg_loading_block" />
+</com.aiyifan.app.core.ui.SkeletonLayout>

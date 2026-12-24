@@ -1,0 +1,11 @@
+// Copy to app-config.gradle for local configuration. Never add credentials to Git.
+ext {
+    APPLICATION_ID = "com.aiyifan.app"
+    VERSION_NAME = "1.0.2"
+    VERSION_CODE = "3"
+    ROTATION_DIR = ""
+    STORE_PATH = ""
+    STORE_PASSWORD = ""
+    KEY_ALIAS = ""
+    KEY_PASSWORD = ""
+}

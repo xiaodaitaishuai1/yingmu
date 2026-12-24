@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/animeAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_page"
+        app:elevation="0dp">
+
+        <LinearLayout
+            style="@style/Widget.Aiyifan.PageTopBar.Catalog"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
+
+            <TextView
+                style="@style/Widget.Aiyifan.PageTitle"
+                android:text="@string/anime_explore_title" />
+
+            <include
+                android:id="@+id/animeCatalogActions"
+                layout="@layout/catalog_toolbar_actions" />
+        </LinearLayout>
+
+        <!-- 与首页/短剧像素级统一的一级分类 Tabs 栏 + 右侧固定全部分类网格圆钮 -->
+        <LinearLayout
+            android:id="@+id/animeCategoryRow"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dp_48"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="@dimen/dp_8"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
+
+            <com.aiyifan.app.core.ui.FadingHorizontalScrollView
+                android:id="@+id/animeCategoryScroll"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/animeCategoryContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/page_content_inset"
+                    android:paddingEnd="@dimen/dp_8" />
+            </com.aiyifan.app.core.ui.FadingHorizontalScrollView>
+
+            <ImageButton
+                android:id="@+id/animeNavigation"
+                style="@style/Widget.Aiyifan.CatalogIcon"
+                android:contentDescription="@string/catalog_anime"
+                android:src="@drawable/ic_grid" />
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <com.aiyifan.app.core.ui.PosterGridView
+        android:id="@+id/animeExploreList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/dp_11"
+        android:paddingEnd="@dimen/dp_11"
+        android:paddingBottom="@dimen/floating_dock_clearance"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+    <FrameLayout
+        android:id="@+id/animeFullStatusContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <include
+            android:id="@+id/animeFullNotice"
+            layout="@layout/view_content_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center" />
+    </FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

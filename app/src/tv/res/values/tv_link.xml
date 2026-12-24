@@ -1,0 +1,12 @@
+<resources>
+    <string name="tv_settings_label">影幕 TV　/　设置</string>
+    <string name="tv_link_title">连接手机</string>
+    <string name="tv_link_tip">手机与电视连接同一个家庭网络。打开手机影幕，在「我的」中选择「连接电视」扫码。配对后，双方的影视收藏、观看记录和删除操作会同步。</string>
+    <string name="tv_link_loading">正在检查网络…</string>
+    <string name="tv_link_back">返回</string>
+    <string name="tv_link_unpair">解除配对</string>
+    <string name="tv_link_unpair_check">解除后不再同步，已保存在两端的记录会保留。</string>
+    <string name="tv_link_code">用手机影幕扫描配对</string>
+    <string name="tv_link_connected">已连接手机</string>
+    <string name="tv_link_ready">两台设备在同一局域网打开影幕时，自动同步影视收藏和观看进度。如需立即同步，请在手机「连接电视」页面操作。</string>
+</resources>

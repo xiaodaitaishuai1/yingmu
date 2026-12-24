@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.aiyifan.app.core.ui.SkeletonLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:importantForAccessibility="yes"
+    android:accessibilityLiveRegion="polite"
+    android:contentDescription="@string/anime_loading_recommendations">
+    <com.aiyifan.app.core.ui.PosterGridView
+        android:id="@+id/animeRecommendationSkeletonGrid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="noHideDescendants" />
+</com.aiyifan.app.core.ui.SkeletonLayout>

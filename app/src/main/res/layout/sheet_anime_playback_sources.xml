@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View
+        android:id="@+id/sourceHandle"
+        android:layout_width="38dp"
+        android:layout_height="@dimen/dp_4"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_sheet_handle"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/sourceHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/source_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/anime_playback_sources"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/sp_20"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/sourceSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/sp_12"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/sourceCloseButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/download_sheet_close"
+            android:padding="14dp"
+            android:src="@drawable/ic_close"
+            app:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_1"
+        android:layout_marginTop="@dimen/dp_6"
+        android:background="@color/outline"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/sourceModeGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_anime_source_segmented_track"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="3dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sourceModeAuto"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:checkable="true"
+            android:includeFontPadding="false"
+            android:insetTop="2dp"
+            android:insetBottom="2dp"
+            android:minHeight="48dp"
+            android:text="@string/anime_source_mode_auto"
+            android:textAllCaps="false"
+            android:textColor="@color/anime_source_segment_text"
+            android:textSize="@dimen/sp_13"
+            android:textStyle="bold"
+            app:backgroundTint="@color/anime_source_segment_fill"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Aiyifan.SheetOptionCard"
+            app:strokeColor="@color/anime_source_segment_stroke"
+            app:strokeWidth="@dimen/dp_1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sourceModeManual"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:checkable="true"
+            android:includeFontPadding="false"
+            android:insetTop="2dp"
+            android:insetBottom="2dp"
+            android:minHeight="48dp"
+            android:text="@string/anime_source_mode_manual"
+            android:textAllCaps="false"
+            android:textColor="@color/anime_source_segment_text"
+            android:textSize="@dimen/sp_13"
+            android:textStyle="bold"
+            app:backgroundTint="@color/anime_source_segment_fill"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Aiyifan.SheetOptionCard"
+            app:strokeColor="@color/anime_source_segment_stroke"
+            app:strokeWidth="@dimen/dp_1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/sourceToolbarActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/automatic_source"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/anime_source_reselect_auto"
+            android:textAllCaps="false"
+            android:textColor="@color/accent_text"
+            android:textSize="@dimen/sp_13"
+            app:icon="@drawable/ic_swap_horiz"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/accent_text" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/update_sources"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/anime_source_update"
+            android:textAllCaps="false"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/sp_13" />
+    </LinearLayout>
+
+    <com.aiyifan.app.core.ui.FadingNestedScrollView
+        android:id="@+id/sourceScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="ifContentScrolls"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/autoMatchSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/source_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:paddingVertical="12dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/sp_14" />
+
+                <LinearLayout
+                    android:id="@+id/source_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sourceRescueManual"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="8dp"
+                    android:minHeight="48dp"
+                    android:text="@string/anime_source_rescue_manual"
+                    android:textAllCaps="false"
+                    android:textColor="@color/accent_text"
+                    android:textSize="@dimen/sp_13"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/chip_bg"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Aiyifan.SheetOptionCard"
+                    app:strokeColor="@color/outline"
+                    app:strokeWidth="@dimen/dp_1" />
+
+                <LinearLayout
+                    android:id="@+id/sourceFailedSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/sourceFailedHeader"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="4dp">
+
+                        <TextView
+                            android:id="@+id/sourceFailedTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFeatureSettings="tnum"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="@dimen/sp_13"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:id="@+id/sourceFailedChevron"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/sourceFailedRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/manualBrowseContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.aiyifan.app.core.ui.FadingNestedScrollView>
+</LinearLayout>

@@ -1,0 +1,12 @@
+const assert = require('node:assert/strict');
+const { parseDetail, parsePlayback } = require('../entry/src/main/ets/common/network/VideoCatalog.ts');
+const detail = parseDetail(JSON.stringify({data:{detailInfo:{mediaKey:'v',title:'剧',videoType:1,episodes:[{episodeKey:'e',episodeId:42,episodeTitle:'第1集'},null,{episodeKey:''}]}}}), 'v');
+assert.equal(detail.episodes.length,1);
+assert.equal(detail.episodes[0].uniqueId,42);
+assert.throws(()=>parseDetail('{}','v'));
+assert.throws(()=>parseDetail(JSON.stringify({data:{detailInfo:{mediaKey:'other',title:'剧'}}}),'v'));
+const variants = [{resolution:'720',mediaUrl:'https://example.com/a.m3u8'}, {resolution:'1080',mediaUrl:'https://example.com/b.m3u8',isDefault:true}];
+assert.equal(parsePlayback(JSON.stringify({data:{list:variants}}),'').mediaUrl,variants[1].mediaUrl);
+assert.equal(parsePlayback(JSON.stringify({data:{list:variants}}),'720').mediaUrl,variants[0].mediaUrl);
+assert.throws(()=>parsePlayback('{"data":{"list":[]}}',''));
+console.log('PASS: detail identities, episode IDs, playback selection and malformed responses');

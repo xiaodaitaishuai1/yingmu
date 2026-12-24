@@ -1,0 +1,32 @@
+<com.aiyifan.app.core.ui.SkeletonLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingLeft="48dp"
+    android:paddingRight="48dp">
+    <View
+        android:layout_width="280dp"
+        android:layout_height="42dp"
+        android:background="@drawable/bg_loading_block" />
+    <View
+        android:layout_width="380dp"
+        android:layout_height="16dp"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_loading_block" />
+    <View
+        android:layout_width="340dp"
+        android:layout_height="16dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_loading_block" />
+    <View
+        android:layout_width="190dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/bg_loading_block" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="48dp"
+        android:background="@drawable/bg_loading_block" />
+</com.aiyifan.app.core.ui.SkeletonLayout>

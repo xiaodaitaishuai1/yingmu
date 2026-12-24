@@ -1,36 +1,177 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.aiyifan.app.core.ui.AspectRatioFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<com.aiyifan.app.feature.home.HomeBannerFrame xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/bannerFrame"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/dp_12"
-    app:ratioHeight="7"
-    app:ratioWidth="16">
+    android:layout_marginHorizontal="@dimen/home_banner_negative_margin"
+    android:layout_marginTop="@dimen/dp_2"
+    android:layout_marginBottom="@dimen/dp_10"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/dp_8"
+    android:paddingBottom="@dimen/dp_8">
 
-    <ImageView
-        android:id="@+id/bannerPoster"
+    <FrameLayout
+        android:id="@+id/bannerStageContainer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_poster"
-        android:clipToOutline="true"
-        android:contentDescription="@string/video_poster"
-        android:scaleType="centerCrop" />
+        android:layout_height="@dimen/home_banner_stage_height"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_home_banner_scrim" />
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/bannerPager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false" />
+    </FrameLayout>
 
-    <TextView
-        android:id="@+id/bannerTitle"
+    <LinearLayout
+        android:id="@+id/bannerPageIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/dp_8"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" />
+
+    <com.aiyifan.app.core.ui.SkeletonLayout
+        android:id="@+id/homeBannerSkeleton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:padding="@dimen/dp_14"
-        android:textColor="@color/white"
-        android:textSize="@dimen/sp_20"
-        android:textStyle="bold" />
-</com.aiyifan.app.core.ui.AspectRatioFrameLayout>
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/bannerSkeletonStage"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/home_banner_stage_height"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <View
+                android:id="@+id/bannerSkeletonLeftWing"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="@dimen/dp_40"
+                android:layout_marginVertical="@dimen/dp_6"
+                android:alpha="0.42"
+                android:background="@drawable/bg_banner_skeleton_card" />
+
+            <View
+                android:id="@+id/bannerSkeletonRightWing"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="@dimen/dp_40"
+                android:layout_marginVertical="@dimen/dp_6"
+                android:alpha="0.42"
+                android:background="@drawable/bg_banner_skeleton_card" />
+
+            <FrameLayout
+                android:id="@+id/bannerSkeletonCenterCard"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="@dimen/dp_40"
+                android:layout_marginVertical="@dimen/dp_6">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:alpha="0.64"
+                    android:background="@drawable/bg_banner_skeleton_card" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/home_banner_scrim_pad_h"
+                    android:paddingTop="@dimen/home_banner_scrim_pad_top">
+
+                    <View
+                        android:layout_width="@dimen/dp_52"
+                        android:layout_height="@dimen/dp_18"
+                        android:background="@drawable/bg_skeleton_pill" />
+
+                    <Space
+                        android:layout_width="@dimen/dp_0"
+                        android:layout_height="@dimen/dp_1"
+                        android:layout_weight="1" />
+
+                    <View
+                        android:layout_width="@dimen/dp_44"
+                        android:layout_height="@dimen/dp_18"
+                        android:background="@drawable/bg_skeleton_pill" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/home_banner_scrim_pad_h"
+                    android:paddingBottom="@dimen/home_banner_scrim_pad_bottom">
+
+                    <View
+                        android:layout_width="@dimen/dp_142"
+                        android:layout_height="@dimen/dp_18"
+                        android:background="@drawable/bg_loading_block" />
+
+                    <View
+                        android:layout_width="@dimen/dp_96"
+                        android:layout_height="@dimen/dp_12"
+                        android:layout_marginTop="@dimen/dp_6"
+                        android:background="@drawable/bg_loading_block" />
+                </LinearLayout>
+            </FrameLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/bannerSkeletonIndicator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/dp_8"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="@dimen/dp_22"
+                android:layout_height="@dimen/dp_6"
+                android:layout_marginEnd="@dimen/dp_5"
+                android:background="@drawable/bg_skeleton_pill" />
+
+            <View
+                android:layout_width="@dimen/dp_6"
+                android:layout_height="@dimen/dp_6"
+                android:layout_marginEnd="@dimen/dp_5"
+                android:alpha="0.58"
+                android:background="@drawable/bg_skeleton_pill" />
+
+            <View
+                android:layout_width="@dimen/dp_6"
+                android:layout_height="@dimen/dp_6"
+                android:layout_marginEnd="@dimen/dp_5"
+                android:alpha="0.58"
+                android:background="@drawable/bg_skeleton_pill" />
+
+            <View
+                android:layout_width="@dimen/dp_6"
+                android:layout_height="@dimen/dp_6"
+                android:layout_marginEnd="@dimen/dp_5"
+                android:alpha="0.58"
+                android:background="@drawable/bg_skeleton_pill" />
+
+            <View
+                android:layout_width="@dimen/dp_6"
+                android:layout_height="@dimen/dp_6"
+                android:alpha="0.58"
+                android:background="@drawable/bg_skeleton_pill" />
+        </LinearLayout>
+    </com.aiyifan.app.core.ui.SkeletonLayout>
+</com.aiyifan.app.feature.home.HomeBannerFrame>

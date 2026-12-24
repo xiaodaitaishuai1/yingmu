@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/navigationToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_56"
+        android:background="@color/page_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/navigationBackButton"
+            android:layout_width="@dimen/dp_56"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/hardcoded_text_001"
+            android:padding="@dimen/dp_16"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:id="@+id/navigationTitle"
+            android:text="@string/navigation_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/sp_17" />
+
+        <View android:layout_width="@dimen/dp_56" android:layout_height="match_parent" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <com.aiyifan.app.core.ui.FadingVerticalRecyclerView
+                android:id="@+id/navigationRailRecycler"
+                android:layout_width="@dimen/dp_100"
+                android:layout_height="match_parent"
+                android:background="@color/page_bg"
+                android:clipToPadding="false"
+                android:paddingVertical="@dimen/dp_0" />
+
+            <com.aiyifan.app.core.ui.PosterGridView
+                android:id="@+id/navigationRecycler"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:background="@color/page_bg"
+                android:padding="@dimen/dp_0" />
+        </LinearLayout>
+
+        <include
+            android:id="@+id/navigationEmptyState"
+            layout="@layout/view_content_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <com.aiyifan.app.core.ui.SkeletonLayout
+            android:id="@+id/navigationSkeleton"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:accessibilityLiveRegion="polite"
+            android:contentDescription="@string/navigation_loading"
+            android:importantForAccessibility="yes"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/navigationRailSkeleton"
+                android:layout_width="@dimen/dp_100"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="noHideDescendants"
+                android:overScrollMode="never" />
+
+            <com.aiyifan.app.core.ui.PosterGridView
+                android:id="@+id/navigationTagSkeleton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:importantForAccessibility="noHideDescendants"
+                android:overScrollMode="never" />
+        </com.aiyifan.app.core.ui.SkeletonLayout>
+    </FrameLayout>
+</LinearLayout>
